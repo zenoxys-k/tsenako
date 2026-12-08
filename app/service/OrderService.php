@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace app\service;
 
+use app\model\Order;
 use app\repository\OrderRepository;
 use app\utils\NotFoundException;
 use app\utils\ValidationException;
@@ -30,6 +31,25 @@ class OrderService
             throw new NotFoundException('Commande introuvable.');
         }
         return ['order' => $order, 'lines' => $this->orders->findLines($id)];
+    }
+
+    public function changeStatus(int $id, int $userId, string $nextStatus): void
+    {
+        if (!in_array($nextStatus, [Order::STATUS_VALIDATED, Order::STATUS_DELIVERED, Order::STATUS_CANCELLED], true)) {
+            throw new ValidationException(['status' => 'Statut demandé invalide.']);
+        }
+        $order = $this->orders->findForUser($id, $userId);
+        if ($order === null) throw new NotFoundException('Commande introuvable.');
+        $allowed = [
+            Order::STATUS_DRAFT => [Order::STATUS_VALIDATED, Order::STATUS_CANCELLED],
+            Order::STATUS_VALIDATED => [Order::STATUS_DELIVERED, Order::STATUS_CANCELLED],
+            Order::STATUS_DELIVERED => [],
+            Order::STATUS_CANCELLED => [],
+        ];
+        if (!in_array($nextStatus, $allowed[$order->status] ?? [], true)) {
+            throw new ValidationException(['status' => 'Cette transition de statut n’est pas autorisée.']);
+        }
+        $this->orders->updateStatus($id, $userId, $nextStatus);
     }
 
     public function create(int $userId, array $input): int

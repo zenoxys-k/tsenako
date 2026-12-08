@@ -25,6 +25,13 @@ class OrderRepository
         return $row ? Order::fromRow($row) : null;
     }
 
+    public function updateStatus(int $id, int $userId, string $status): bool
+    {
+        $stmt = $this->db->prepare('UPDATE orders SET status = ? WHERE id = ? AND user_id = ?');
+        $stmt->execute([$status, $id, $userId]);
+        return $stmt->rowCount() === 1;
+    }
+
     /** @return Order[] */
     public function findAllForUser(int $userId): array
     {

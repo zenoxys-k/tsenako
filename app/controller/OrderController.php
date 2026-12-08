@@ -63,6 +63,23 @@ class OrderController extends BaseController
             $this->abort(404);
             return;
         }
+        $data['statusError'] = $_SESSION['order_status_error'] ?? null;
+        unset($_SESSION['order_status_error']);
         $this->render('orders/show', ['title' => 'Commande #' . $id] + $data);
+    }
+
+    public function changeStatus(string $id): void
+    {
+        $userId = $this->userId();
+        if ($userId === null) { $this->app->redirect('/login'); return; }
+        try {
+            $this->service()->changeStatus((int) $id, $userId, (string) ($this->input()['status'] ?? ''));
+        } catch (NotFoundException $e) {
+            $this->abort(404);
+            return;
+        } catch (ValidationException $e) {
+            $_SESSION['order_status_error'] = reset($e->errors());
+        }
+        $this->app->redirect('/commandes/' . (int) $id);
     }
 }

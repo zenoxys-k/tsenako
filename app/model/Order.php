@@ -6,14 +6,16 @@ namespace app\model;
 /** Table `orders`. */
 class Order
 {
-    public const STATUS_PENDING = 'pending';
-    public const STATUS_PAID = 'paid';
+    public const STATUS_DRAFT = 'draft';
+    public const STATUS_VALIDATED = 'validated';
+    public const STATUS_DELIVERED = 'delivered';
     public const STATUS_CANCELLED = 'cancelled';
+    public const STATUSES = [self::STATUS_DRAFT, self::STATUS_VALIDATED, self::STATUS_DELIVERED, self::STATUS_CANCELLED];
 
     public ?int $id = null;
     public int $userId = 0;
     public int $total = 0;
-    public string $status = self::STATUS_PENDING;
+    public string $status = self::STATUS_DRAFT;
     public ?string $createdAt = null;
 
     public static function fromRow(array $row): self
@@ -22,7 +24,7 @@ class Order
         $order->id = isset($row['id']) ? (int) $row['id'] : null;
         $order->userId = (int) ($row['user_id'] ?? 0);
         $order->total = (int) ($row['total'] ?? 0);
-        $order->status = (string) ($row['status'] ?? self::STATUS_PENDING);
+        $order->status = (string) ($row['status'] ?? self::STATUS_DRAFT);
         $order->createdAt = $row['created_at'] ?? null;
         return $order;
     }

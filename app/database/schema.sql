@@ -31,8 +31,8 @@ CREATE TABLE IF NOT EXISTS orders (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id     INTEGER NOT NULL,
     total       INTEGER NOT NULL DEFAULT 0 CHECK (total >= 0),
-    status      TEXT NOT NULL DEFAULT 'pending'
-                CHECK (status IN ('pending', 'paid', 'cancelled')),
+    status      TEXT NOT NULL DEFAULT 'draft'
+                CHECK (status IN ('draft', 'validated', 'delivered', 'cancelled')),
     created_at  TEXT NOT NULL DEFAULT (datetime('now')),
 
     FOREIGN KEY (user_id) REFERENCES users(id)
