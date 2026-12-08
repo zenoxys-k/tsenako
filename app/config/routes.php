@@ -71,6 +71,8 @@ $router->get('/commandes', [ OrderController::class, 'index' ]);
 $router->get('/commandes/nouvelle', [ OrderController::class, 'createForm' ]);
 $router->post('/commandes', [ OrderController::class, 'create' ]);
 $router->post('/commandes/@id:[0-9]+/statut', [ OrderController::class, 'changeStatus' ]);
+$router->post('/commandes/@id:[0-9]+/lignes', [ OrderController::class, 'addLine' ]);
+$router->post('/commandes/@id:[0-9]+/annuler', [ OrderController::class, 'managerCancel' ]);
 $router->get('/commandes/@id:[0-9]+', [ OrderController::class, 'show' ]);
 
 }, [ new \app\middleware\AuthFilter($app) ]);

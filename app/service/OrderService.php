@@ -24,6 +24,10 @@ class OrderService
         return $this->orders->findAllForUser($userId);
     }
 
+    public function all(): array { return $this->orders->findAll(); }
+    public function createDraft(int $userId): int { return $this->orders->createDraft($userId); }
+    public function cancelAsManager(int $id, int $managerId): bool { return $this->orders->cancelAsManager($id, $managerId); }
+
     public function getForUser(int $id, int $userId): array
     {
         $order = $this->orders->findForUser($id, $userId);
@@ -31,6 +35,14 @@ class OrderService
             throw new NotFoundException('Commande introuvable.');
         }
         return ['order' => $order, 'lines' => $this->orders->findLines($id)];
+    }
+
+    public function addLine(int $id, int $userId, array $input): void
+    {
+        $productId = filter_var($input['product_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $quantity = filter_var($input['quantity'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 1000000]]);
+        if (!$productId || !$quantity) throw new ValidationException(['line' => 'Sélectionnez un produit et une quantité valide.']);
+        $this->orders->addLine($id, $userId, $productId, $quantity);
     }
 
     public function changeStatus(int $id, int $userId, string $nextStatus): void

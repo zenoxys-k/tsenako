@@ -1,4 +1,3 @@
-<?php /** @var \\app\\model\\Product[] $products */ ?>
 <h1>Nouvelle commande</h1>
 <?php if (isset($errors['form'])) { ?><p role="alert"><?= e($errors['form']) ?></p><?php } ?>
 <?php if (isset($errors['lines'])) { ?><p role="alert"><?= e($errors['lines']) ?></p><?php } ?>
@@ -23,3 +22,6 @@
     </form>
 <?php } ?>
 <p><a href="/commandes">Retour</a></p>
+<p>Une commande commence en brouillon. Vous pourrez ensuite ajouter chaque produit séparément depuis son détail.</p>
+<form method="post" action="/commandes"><?= \\app\\utils\\Csrf::field() ?><button type="submit">Créer le brouillon</button></form>
+<p><a href="/commandes">Retour à mes commandes</a></p>

@@ -5,13 +5,15 @@
     <p>Vous n’avez pas encore de commande.</p>
 <?php } else { ?>
     <table border="1" cellpadding="4">
-        <thead><tr><th>Commande</th><th>Date</th><th>Statut</th><th>Total</th></tr></thead>
+        <thead><tr><th>Commande</th><?php if (!empty($isAdmin)) { ?><th>Client</th><?php } ?><th>Date</th><th>Statut</th><th>Total</th><?php if (!empty($isAdmin)) { ?><th>Gestion</th><?php } ?></tr></thead>
         <tbody><?php foreach ($orders as $order) { ?>
             <tr>
                 <td><a href="/commandes/<?= e($order->id) ?>">#<?= e($order->id) ?></a></td>
+                <?php if (!empty($isAdmin)) { ?><td><?= e($order->customerName ?? '') ?></td><?php } ?>
                 <td><?= e(date_fr($order->createdAt)) ?></td>
                 <td><?= e($order->statusLabel()) ?></td>
                 <td><?= e(money($order->total)) ?></td>
+                <?php if (!empty($isAdmin) && in_array($order->status, ['draft', 'validated'], true)) { ?><td><form method="post" action="/commandes/<?= e($order->id) ?>/annuler"><?= \app\utils\Csrf::field() ?><button type="submit">Annuler (gestionnaire)</button></form></td><?php } ?>
             </tr>
         <?php } ?></tbody>
     </table>
