@@ -1,9 +1,9 @@
 <?php
+
 declare(strict_types=1);
 
 namespace app\service;
 
-use app\model\Order;
 use app\repository\OrderRepository;
 use app\utils\NotFoundException;
 use app\utils\ValidationException;
@@ -34,18 +34,34 @@ class OrderService
 
     public function create(int $userId, array $input): int
     {
-        $rawProduct = trim((string) ($input['product_id'] ?? ''));
-        $rawQuantity = trim((string) ($input['quantity'] ?? ''));
         $errors = [];
-        if (!preg_match('/^[1-9][0-9]*$/', $rawProduct)) {
-            $errors['product_id'] = 'Choisissez un produit.';
+        $rawLines = $input['lines'] ?? null;
+        $lines = [];
+        if (!is_array($rawLines) || !$rawLines || count($rawLines) > 100) {
+            throw new ValidationException(['lines' => 'Ajoutez au moins un produit à la commande.']);
         }
-        if (!preg_match('/^[1-9][0-9]{0,5}$/', $rawQuantity)) {
-            $errors['quantity'] = 'La quantité doit être un entier supérieur à zéro.';
+        foreach ($rawLines as $index => $line) {
+            if (!is_array($line)) {
+                $errors['lines'] = 'Les lignes de commande sont invalides.';
+                break;
+            }
+            $product = trim((string) ($line['product_id'] ?? ''));
+            $quantity = trim((string) ($line['quantity'] ?? ''));
+            if (!preg_match('/^[1-9][0-9]{0,8}$/', $product)) {
+                $errors['lines'] = 'Choisissez un produit pour chaque ligne.';
+            } elseif (!preg_match('/^[1-9][0-9]{0,5}$/', $quantity)) {
+                $errors['lines'] = 'La quantité de chaque ligne doit être un entier supérieur à zéro.';
+            } else {
+                $productId = (int) $product;
+                $lines[$productId] = ($lines[$productId] ?? 0) + (int) $quantity;
+            }
         }
-        if ($errors) {
+        if ($errors || !$lines) {
             throw new ValidationException($errors);
         }
-        return $this->orders->createForProduct($userId, (int) $rawProduct, (int) $rawQuantity);
+        foreach ($lines as $quantity) {
+            if ($quantity > 1000000) throw new ValidationException(['lines' => 'La quantité totale dépasse la limite autorisée.']);
+        }
+        return $this->orders->createForLines($userId, $lines);
     }
 }
