@@ -18,6 +18,11 @@ class Order
     public string $status = self::STATUS_DRAFT;
     public ?string $createdAt = null;
 
+    public function statusLabel(): string
+    {
+        return ['draft' => 'Brouillon', 'validated' => 'Validée', 'delivered' => 'Livrée', 'cancelled' => 'Annulée'][$this->status] ?? $this->status;
+    }
+
     public static function fromRow(array $row): self
     {
         $order = new self();

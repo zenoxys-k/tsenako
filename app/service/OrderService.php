@@ -49,7 +49,9 @@ class OrderService
         if (!in_array($nextStatus, $allowed[$order->status] ?? [], true)) {
             throw new ValidationException(['status' => 'Cette transition de statut n’est pas autorisée.']);
         }
-        $this->orders->updateStatus($id, $userId, $nextStatus);
+        if (!$this->orders->updateStatus($id, $userId, $order->status, $nextStatus)) {
+            throw new ValidationException(['status' => 'La commande vient de changer. Rechargez la page.']);
+        }
     }
 
     public function create(int $userId, array $input): int

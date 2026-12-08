@@ -40,6 +40,7 @@ class OrderController extends BaseController
     {
         $userId = $this->userId();
         if ($userId === null) { $this->app->redirect('/login'); return; }
+        if (!$this->checkCsrf()) { return; }
         $input = $this->input();
         try {
             $id = $this->service()->create($userId, $input);
@@ -72,13 +73,14 @@ class OrderController extends BaseController
     {
         $userId = $this->userId();
         if ($userId === null) { $this->app->redirect('/login'); return; }
+        if (!$this->checkCsrf()) { return; }
         try {
             $this->service()->changeStatus((int) $id, $userId, (string) ($this->input()['status'] ?? ''));
         } catch (NotFoundException $e) {
             $this->abort(404);
             return;
         } catch (ValidationException $e) {
-            $_SESSION['order_status_error'] = reset($e->errors());
+            $_SESSION['order_status_error'] = array_values($e->errors())[0];
         }
         $this->app->redirect('/commandes/' . (int) $id);
     }

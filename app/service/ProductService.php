@@ -180,6 +180,9 @@ class ProductService
             throw new ForbiddenException('Seul un administrateur peut supprimer définitivement.');
         }
         $product = $this->getTrashed($id);
+        if ($this->products->isOrdered($id)) {
+            throw new ForbiddenException('Ce produit figure dans une commande : il reste dans la corbeille.');
+        }
         $this->products->purge($id);
         $this->audit->add(AuditEntry::make($user->id, AuditEntry::ACTION_PURGE, AuditEntry::ENTITY_PRODUCT, $id, $product->name . ' (' . $product->sku . ')'));
     }

@@ -25,11 +25,34 @@ class OrderRepository
         return $row ? Order::fromRow($row) : null;
     }
 
-    public function updateStatus(int $id, int $userId, string $status): bool
+    /** Change le statut seulement s'il n'a pas bougé ; une annulation remet le stock. */
+    public function updateStatus(int $id, int $userId, string $from, string $to): bool
     {
-        $stmt = $this->db->prepare('UPDATE orders SET status = ? WHERE id = ? AND user_id = ?');
-        $stmt->execute([$status, $id, $userId]);
-        return $stmt->rowCount() === 1;
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare('UPDATE orders SET status = ? WHERE id = ? AND user_id = ? AND status = ?');
+            $stmt->execute([$to, $id, $userId, $from]);
+            $changed = $stmt->rowCount() === 1;
+            if ($changed && $to === Order::STATUS_CANCELLED) {
+                foreach ($this->findLines($id) as $line) {
+                    $this->moveStock($line->productId, $line->quantity, 'cancel', $id, $userId);
+                }
+            }
+            $this->db->commit();
+            return $changed;
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+    }
+
+    private function moveStock(int $productId, int $delta, string $type, int $orderId, int $userId): void
+    {
+        $stmt = $this->db->prepare("UPDATE products SET stock = stock + ?, updated_at = datetime('now') WHERE id = ?");
+        $stmt->execute([$delta, $productId]);
+        $stmt = $this->db->prepare('INSERT INTO stock_movements (product_id, type, quantity, stock_after, order_id, user_id)
+            SELECT id, ?, ?, stock, ?, ? FROM products WHERE id = ?');
+        $stmt->execute([$type, $delta, $orderId, $userId, $productId]);
     }
 
     /** @return Order[] */
@@ -47,7 +70,7 @@ class OrderRepository
         try {
             $products = [];
             $total = 0;
-            $findProduct = $this->db->prepare('SELECT price, stock FROM products WHERE id = ?');
+            $findProduct = $this->db->prepare('SELECT price, stock FROM products WHERE id = ? AND deleted_at IS NULL');
             foreach ($lines as $productId => $quantity) {
                 $findProduct->execute([$productId]);
                 $product = $findProduct->fetch(PDO::FETCH_ASSOC);
@@ -62,14 +85,10 @@ class OrderRepository
             $orderId = (int) $this->db->lastInsertId();
 
             $insertLine = $this->db->prepare('INSERT INTO orderLine (order_id, product_id, quantity, unit_price) VALUES (?, ?, ?, ?)');
-            $stmt = $this->db->prepare('UPDATE products SET stock = stock - ?, updated_at = datetime(\'now\') WHERE id = ? AND stock >= ?');
             foreach ($products as $productId => $product) {
-                $quantity = $product['quantity'];
-                $insertLine->execute([$orderId, $productId, $quantity, $product['price']]);
-                $stmt->execute([$quantity, $productId, $quantity]);
-                if ($stmt->rowCount() !== 1) {
-                    throw new \DomainException('Le stock vient de changer. Réessayez.');
-                }
+                $insertLine->execute([$orderId, $productId, $product['quantity'], $product['price']]);
+                // La contrainte CHECK (stock >= 0) annule tout si le stock ne suffit plus.
+                $this->moveStock($productId, -$product['quantity'], 'sale', $orderId, $userId);
             }
 
             $this->db->commit();

@@ -5,7 +5,7 @@
 <?php if (!$products) { ?>
     <p>Aucun produit n’est actuellement disponible.</p>
 <?php } else { ?>
-    <form method="post" action="/commandes">
+    <form method="post" action="/commandes"><?= \app\utils\Csrf::field() ?>
         <p>Indiquez une quantité pour chaque produit à ajouter. Les lignes laissées à zéro seront ignorées.</p>
         <table border="1" cellpadding="4">
             <thead><tr><th>Produit</th><th>Prix unitaire</th><th>Stock</th><th>Quantité</th></tr></thead>

@@ -9,8 +9,8 @@
         <tbody><?php foreach ($orders as $order) { ?>
             <tr>
                 <td><a href="/commandes/<?= e($order->id) ?>">#<?= e($order->id) ?></a></td>
-                <td><?= e($order->createdAt) ?></td>
-                <td><?= e($order->status) ?></td>
+                <td><?= e(date_fr($order->createdAt)) ?></td>
+                <td><?= e($order->statusLabel()) ?></td>
                 <td><?= e(money($order->total)) ?></td>
             </tr>
         <?php } ?></tbody>
