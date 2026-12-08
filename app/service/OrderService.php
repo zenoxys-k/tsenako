@@ -28,9 +28,9 @@ class OrderService
     public function createDraft(int $userId): int { return $this->orders->createDraft($userId); }
     public function cancelAsManager(int $id, int $managerId): bool { return $this->orders->cancelAsManager($id, $managerId); }
 
-    public function getForUser(int $id, int $userId): array
+    public function getForUser(int $id, int $userId, bool $isAdmin = false): array
     {
-        $order = $this->orders->findForUser($id, $userId);
+        $order = $isAdmin ? $this->orders->find($id) : $this->orders->findForUser($id, $userId);
         if ($order === null) {
             throw new NotFoundException('Commande introuvable.');
         }
@@ -60,6 +60,9 @@ class OrderService
         ];
         if (!in_array($nextStatus, $allowed[$order->status] ?? [], true)) {
             throw new ValidationException(['status' => 'Cette transition de statut n’est pas autorisée.']);
+        }
+        if ($nextStatus === Order::STATUS_VALIDATED && !$this->orders->findLines($id)) {
+            throw new ValidationException(['status' => 'Ajoutez au moins une ligne avant de valider.']);
         }
         if (!$this->orders->updateStatus($id, $userId, $order->status, $nextStatus)) {
             throw new ValidationException(['status' => 'La commande vient de changer. Rechargez la page.']);

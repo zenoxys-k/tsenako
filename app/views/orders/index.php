@@ -1,5 +1,5 @@
 <?php /** @var \app\model\Order[] $orders */ ?>
-<h1>Mes commandes</h1>
+<h1><?= e($title) ?></h1>
 <p><a href="/commandes/nouvelle">Passer une commande</a></p>
 <?php if (!$orders) { ?>
     <p>Vous n’avez pas encore de commande.</p>

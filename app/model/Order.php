@@ -17,6 +17,7 @@ class Order
     public int $total = 0;
     public string $status = self::STATUS_DRAFT;
     public ?string $createdAt = null;
+    public string $customerName = '';
 
     public function statusLabel(): string
     {

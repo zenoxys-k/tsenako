@@ -49,7 +49,11 @@ class OrderController extends BaseController
     {
         $manager = $this->requireAdmin();
         if ($manager === null || !$this->checkCsrf()) return;
-        $this->service()->cancelAsManager((int) $id, (int) $manager->id);
+        if ($this->service()->cancelAsManager((int) $id, (int) $manager->id)) {
+            \app\utils\Session::flash('success', 'Commande annulée, stock remis à jour.');
+        } else {
+            \app\utils\Session::flash('error', 'Cette commande ne peut plus être annulée.');
+        }
         $this->app->redirect('/commandes');
     }
 
@@ -58,13 +62,17 @@ class OrderController extends BaseController
         $userId = $this->userId();
         if ($userId === null) { $this->app->redirect('/login'); return; }
         try {
-        $data = $this->service()->getForUser((int) $id, $userId);
+        $data = $this->service()->getForUser((int) $id, $userId, $this->currentUser()->isAdmin());
         } catch (NotFoundException $e) {
             $this->abort(404);
             return;
         }
         $data += (new OrderRepository($this->db()))->findWithCustomer((int) $id) ?? [];
         $data['products'] = (new ProductRepository($this->db()))->findAvailable();
+        $data['isOwner'] = $data['order']->userId === $userId;
+        $data['lineError'] = $_SESSION['line_error'] ?? null;
+        $data['old'] = $_SESSION['line_old'] ?? [];
+        unset($_SESSION['line_error'], $_SESSION['line_old']);
         $data['statusError'] = $_SESSION['order_status_error'] ?? null;
         unset($_SESSION['order_status_error']);
         $this->render('orders/show', ['title' => 'Commande #' . $id] + $data);
@@ -80,7 +88,8 @@ class OrderController extends BaseController
         } catch (NotFoundException $e) {
             $this->abort(404); return;
         } catch (ValidationException | \DomainException $e) {
-            $_SESSION['order_status_error'] = $e instanceof ValidationException ? array_values($e->errors())[0] : $e->getMessage();
+            $_SESSION['line_old'] = $this->input();
+            $_SESSION['line_error'] = $e instanceof ValidationException ? array_values($e->errors())[0] : $e->getMessage();
         }
         $this->app->redirect('/commandes/' . (int) $id);
     }

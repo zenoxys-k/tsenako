@@ -17,6 +17,14 @@ class OrderRepository
         $this->db = $db;
     }
 
+    public function find(int $id): ?Order
+    {
+        $stmt = $this->db->prepare('SELECT * FROM orders WHERE id = ?');
+        $stmt->execute([$id]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row ? Order::fromRow($row) : null;
+    }
+
     public function findForUser(int $id, int $userId): ?Order
     {
         $stmt = $this->db->prepare('SELECT * FROM orders WHERE id = ? AND user_id = ?');
@@ -47,7 +55,7 @@ class OrderRepository
             $stmt = $this->db->prepare('INSERT INTO orderLine (order_id, product_id, quantity, unit_price) VALUES (?, ?, ?, ?)');
             $stmt->execute([$orderId, $productId, $quantity, (int) $product['price']]);
             $this->moveStock($productId, -$quantity, 'sale', $orderId, $userId);
-            $stmt = $this->db->prepare('UPDATE orders SET total = (SELECT COALESCE(SUM(subtotal), 0) FROM orderLine WHERE order_id = ?) WHERE id = ?');
+            $stmt = $this->db->prepare('UPDATE orders SET total = (SELECT COALESCE(SUM(quantity * unit_price), 0) FROM orderLine WHERE order_id = ?) WHERE id = ?');
             $stmt->execute([$orderId, $orderId]);
             $this->db->commit();
         } catch (\Throwable $e) {
