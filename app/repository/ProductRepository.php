@@ -39,6 +39,13 @@ class ProductRepository
         return $row ? Product::fromRow($row) : null;
     }
 
+    /** Produits actuellement commandables. @return Product[] */
+    public function findAvailable(): array
+    {
+        $stmt = $this->db->query('SELECT * FROM products WHERE stock > 0 ORDER BY name COLLATE NOCASE');
+        return array_map([Product::class, 'fromRow'], $stmt->fetchAll(PDO::FETCH_ASSOC));
+    }
+
     /** Le SKU est-il déjà pris (par un autre produit que $exceptId) ? */
     public function skuExists(string $sku, ?int $exceptId = null): bool
     {

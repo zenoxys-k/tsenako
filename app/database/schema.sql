@@ -25,3 +25,30 @@ CREATE TABLE IF NOT EXISTS products (
     created_at  TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Commandes / Achats
+CREATE TABLE IF NOT EXISTS orders (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id     INTEGER NOT NULL,
+    total       INTEGER NOT NULL DEFAULT 0 CHECK (total >= 0),
+    status      TEXT NOT NULL DEFAULT 'pending'
+                CHECK (status IN ('pending', 'paid', 'cancelled')),
+    created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+-- Lignes de commande
+CREATE TABLE IF NOT EXISTS orderLine (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id    INTEGER NOT NULL,
+    product_id  INTEGER NOT NULL,
+    quantity    INTEGER NOT NULL CHECK (quantity > 0),
+    unit_price  INTEGER NOT NULL CHECK (unit_price >= 0),
+
+    -- Prix total de cette ligne au moment de l'achat
+    subtotal    INTEGER GENERATED ALWAYS AS (quantity * unit_price) STORED,
+
+    FOREIGN KEY (order_id) REFERENCES orders(id),
+    FOREIGN KEY (product_id) REFERENCES products(id)
+);

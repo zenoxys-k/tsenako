@@ -10,6 +10,7 @@
 
 <p>
     <a href="/produits">Retour à la liste</a>
+    <?php if ($product->stock > 0) { ?><a href="/commandes/nouvelle">Commander</a><?php } ?>
     <a href="/produits/<?= e($product->id) ?>/modifier">Modifier</a>
     <a href="/produits/<?= e($product->id) ?>/supprimer">Supprimer</a>
 </p>
