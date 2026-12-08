@@ -21,6 +21,7 @@
         <a href="/produits">Produits</a>
         <?php if ($currentUser) { ?>
             <span>Connecté : <?= e($currentUser->name) ?></span>
+            <a href="/commandes">Mes commandes</a>
             <!-- Déconnexion en POST -->
             <form method="post" action="/logout" style="display:inline">
                 <button type="submit">Déconnexion</button>

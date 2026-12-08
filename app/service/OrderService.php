@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+namespace app\service;
+
+use app\model\Order;
+use app\repository\OrderRepository;
+use app\utils\NotFoundException;
+use app\utils\ValidationException;
+
+/** Règles métier des commandes du client connecté. */
+class OrderService
+{
+    private OrderRepository $orders;
+
+    public function __construct(OrderRepository $orders)
+    {
+        $this->orders = $orders;
+    }
+
+    public function allForUser(int $userId): array
+    {
+        return $this->orders->findAllForUser($userId);
+    }
+
+    public function getForUser(int $id, int $userId): array
+    {
+        $order = $this->orders->findForUser($id, $userId);
+        if ($order === null) {
+            throw new NotFoundException('Commande introuvable.');
+        }
+        return ['order' => $order, 'lines' => $this->orders->findLines($id)];
+    }
+
+    public function changeStatus(int $id, int $userId, string $nextStatus): void
+    {
+        if (!in_array($nextStatus, [Order::STATUS_VALIDATED, Order::STATUS_DELIVERED, Order::STATUS_CANCELLED], true)) {
+            throw new ValidationException(['status' => 'Statut demandé invalide.']);
+        }
+        $order = $this->orders->findForUser($id, $userId);
+        if ($order === null) throw new NotFoundException('Commande introuvable.');
+        $allowed = [
+            Order::STATUS_DRAFT => [Order::STATUS_VALIDATED, Order::STATUS_CANCELLED],
+            Order::STATUS_VALIDATED => [Order::STATUS_DELIVERED, Order::STATUS_CANCELLED],
+            Order::STATUS_DELIVERED => [],
+            Order::STATUS_CANCELLED => [],
+        ];
+        if (!in_array($nextStatus, $allowed[$order->status] ?? [], true)) {
+            throw new ValidationException(['status' => 'Cette transition de statut n’est pas autorisée.']);
+        }
+        $this->orders->updateStatus($id, $userId, $nextStatus);
+    }
+
+    public function create(int $userId, array $input): int
+    {
+        $errors = [];
+        $rawLines = $input['lines'] ?? null;
+        $lines = [];
+        if (!is_array($rawLines) || !$rawLines || count($rawLines) > 100) {
+            throw new ValidationException(['lines' => 'Ajoutez au moins un produit à la commande.']);
+        }
+        foreach ($rawLines as $index => $line) {
+            if (!is_array($line)) {
+                $errors['lines'] = 'Les lignes de commande sont invalides.';
+                break;
+            }
+            $product = trim((string) ($line['product_id'] ?? ''));
+            $quantity = trim((string) ($line['quantity'] ?? ''));
+            if ($quantity === '' || $quantity === '0') {
+                continue;
+            }
+            if (!preg_match('/^[1-9][0-9]{0,8}$/', $product)) {
+                $errors['lines'] = 'Choisissez un produit pour chaque ligne.';
+            } elseif (!preg_match('/^[1-9][0-9]{0,5}$/', $quantity)) {
+                $errors['lines'] = 'La quantité de chaque ligne doit être un entier supérieur à zéro.';
+            } else {
+                $productId = (int) $product;
+                $lines[$productId] = ($lines[$productId] ?? 0) + (int) $quantity;
+            }
+        }
+        if (!$lines && !$errors) {
+            $errors['lines'] = 'Saisissez une quantité pour au moins un produit.';
+        }
+        if ($errors || !$lines) {
+            throw new ValidationException($errors);
+        }
+        foreach ($lines as $quantity) {
+            if ($quantity > 1000000) throw new ValidationException(['lines' => 'La quantité totale dépasse la limite autorisée.']);
+        }
+        return $this->orders->createForLines($userId, $lines);
+    }
+}

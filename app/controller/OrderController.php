@@ -1,0 +1,85 @@
+<?php
+declare(strict_types=1);
+
+namespace app\controller;
+
+use app\repository\OrderRepository;
+use app\repository\ProductRepository;
+use app\service\OrderService;
+use app\utils\NotFoundException;
+use app\utils\ValidationException;
+
+/** Commandes personnelles : création, liste et détail. */
+class OrderController extends BaseController
+{
+    private function service(): OrderService
+    {
+        return new OrderService(new OrderRepository($this->db()));
+    }
+
+    private function userId(): ?int
+    {
+        return $this->currentUser()->id ?? null;
+    }
+
+    public function index(): void
+    {
+        $userId = $this->userId();
+        if ($userId === null) { $this->app->redirect('/login'); return; }
+        $this->render('orders/index', ['title' => 'Mes commandes', 'orders' => $this->service()->allForUser($userId)]);
+    }
+
+    public function createForm(): void
+    {
+        if ($this->userId() === null) { $this->app->redirect('/login'); return; }
+        $products = (new ProductRepository($this->db()))->findAvailable();
+        $this->render('orders/form', ['title' => 'Nouvelle commande', 'products' => $products, 'errors' => [], 'old' => ['quantity' => '1']]);
+    }
+
+    public function create(): void
+    {
+        $userId = $this->userId();
+        if ($userId === null) { $this->app->redirect('/login'); return; }
+        $input = $this->input();
+        try {
+            $id = $this->service()->create($userId, $input);
+        } catch (ValidationException $e) {
+            $this->render('orders/form', ['title' => 'Nouvelle commande', 'products' => (new ProductRepository($this->db()))->findAvailable(), 'errors' => $e->errors(), 'old' => $input], 422);
+            return;
+        } catch (\DomainException $e) {
+            $this->render('orders/form', ['title' => 'Nouvelle commande', 'products' => (new ProductRepository($this->db()))->findAvailable(), 'errors' => ['form' => $e->getMessage()], 'old' => $input], 422);
+            return;
+        }
+        $this->app->redirect('/commandes/' . $id);
+    }
+
+    public function show(string $id): void
+    {
+        $userId = $this->userId();
+        if ($userId === null) { $this->app->redirect('/login'); return; }
+        try {
+            $data = $this->service()->getForUser((int) $id, $userId);
+        } catch (NotFoundException $e) {
+            $this->abort(404);
+            return;
+        }
+        $data['statusError'] = $_SESSION['order_status_error'] ?? null;
+        unset($_SESSION['order_status_error']);
+        $this->render('orders/show', ['title' => 'Commande #' . $id] + $data);
+    }
+
+    public function changeStatus(string $id): void
+    {
+        $userId = $this->userId();
+        if ($userId === null) { $this->app->redirect('/login'); return; }
+        try {
+            $this->service()->changeStatus((int) $id, $userId, (string) ($this->input()['status'] ?? ''));
+        } catch (NotFoundException $e) {
+            $this->abort(404);
+            return;
+        } catch (ValidationException $e) {
+            $_SESSION['order_status_error'] = reset($e->errors());
+        }
+        $this->app->redirect('/commandes/' . (int) $id);
+    }
+}
