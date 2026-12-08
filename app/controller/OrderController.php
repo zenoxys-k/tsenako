@@ -59,14 +59,31 @@ class OrderController extends BaseController
         $userId = $this->userId();
         if ($userId === null) { $this->app->redirect('/login'); return; }
         try {
-            $data = $this->service()->getForUser((int) $id, $userId);
+        $data = $this->service()->getForUser((int) $id, $userId);
         } catch (NotFoundException $e) {
             $this->abort(404);
             return;
         }
+        $data += (new OrderRepository($this->db()))->findWithCustomer((int) $id) ?? [];
+        $data['products'] = (new ProductRepository($this->db()))->findAvailable();
         $data['statusError'] = $_SESSION['order_status_error'] ?? null;
         unset($_SESSION['order_status_error']);
         $this->render('orders/show', ['title' => 'Commande #' . $id] + $data);
+    }
+
+    public function addLine(string $id): void
+    {
+        $userId = $this->userId();
+        if ($userId === null) { $this->app->redirect('/login'); return; }
+        if (!$this->checkCsrf()) return;
+        try {
+            $this->service()->addLine((int) $id, $userId, $this->input());
+        } catch (NotFoundException $e) {
+            $this->abort(404); return;
+        } catch (ValidationException | \DomainException $e) {
+            $_SESSION['order_status_error'] = $e instanceof ValidationException ? array_values($e->errors())[0] : $e->getMessage();
+        }
+        $this->app->redirect('/commandes/' . (int) $id);
     }
 
     public function changeStatus(string $id): void
