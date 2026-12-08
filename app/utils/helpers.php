@@ -12,3 +12,13 @@ function money(int $amount): string
 {
     return number_format($amount, 0, ',', "\u{202F}") . ' Ar';
 }
+
+function query_url(string $path, array $query = []): string
+{
+    return $query ? $path . '?' . http_build_query($query) : $path;
+}
+
+function date_fr(?string $date): string
+{
+    return $date ? date('d/m/Y H:i', strtotime($date)) : '—';
+}

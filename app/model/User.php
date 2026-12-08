@@ -3,11 +3,16 @@ declare(strict_types=1);
 
 namespace app\model;
 
-/** Table `users`. */
+/**
+ * Table `users` : identité, authentification, rôle et préférences.
+ */
 class User
 {
     public const ROLE_USER = 'user';
     public const ROLE_ADMIN = 'admin';
+    public const ROLES = [self::ROLE_USER, self::ROLE_ADMIN];
+
+    public const LANGUAGES = ['fr', 'en'];
 
     public const NAME_MIN = 2;
     public const NAME_MAX = 120;
@@ -18,7 +23,11 @@ class User
     public string $email = '';
     public string $passwordHash = '';
     public string $role = self::ROLE_USER;
+    public ?string $emailVerifiedAt = null;
+    public string $language = 'fr';
+    public bool $notificationsEnabled = true;
     public ?string $createdAt = null;
+    public ?string $updatedAt = null;
 
     public static function fromRow(array $row): self
     {
@@ -28,7 +37,11 @@ class User
         $u->email = (string) ($row['email'] ?? '');
         $u->passwordHash = (string) ($row['password_hash'] ?? '');
         $u->role = (string) ($row['role'] ?? self::ROLE_USER);
+        $u->emailVerifiedAt = $row['email_verified_at'] ?? null;
+        $u->language = (string) ($row['language'] ?? 'fr');
+        $u->notificationsEnabled = (bool) ($row['notifications'] ?? 1);
         $u->createdAt = $row['created_at'] ?? null;
+        $u->updatedAt = $row['updated_at'] ?? null;
         return $u;
     }
 
@@ -37,8 +50,42 @@ class User
         return strtolower(trim($email));
     }
 
+    /** Politique minimale : 8 caractères, au moins 1 lettre et 1 chiffre. */
+    public static function passwordIsValid(string $password): bool
+    {
+        return strlen($password) >= self::PASSWORD_MIN
+            && preg_match('/[A-Za-z]/', $password) === 1
+            && preg_match('/[0-9]/', $password) === 1;
+    }
+
+    public function roleLabel(): string
+    {
+        return $this->isAdmin() ? 'Administrateur' : 'Utilisateur';
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === self::ROLE_ADMIN;
+    }
+
+    public function isEmailVerified(): bool
+    {
+        return $this->emailVerifiedAt !== null;
+    }
+
+    /** Sans le hachage du mot de passe : sûr à passer aux vues. */
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'email' => $this->email,
+            'role' => $this->role,
+            'email_verified_at' => $this->emailVerifiedAt,
+            'language' => $this->language,
+            'notifications' => $this->notificationsEnabled,
+            'created_at' => $this->createdAt,
+            'updated_at' => $this->updatedAt,
+        ];
     }
 }

@@ -20,7 +20,18 @@ class Session
         session_regenerate_id(true);
     }
 
-    /** Vide la session (déconnexion). */
+    public static function flash(string $type, string $message): void
+    {
+        $_SESSION['flashes'][] = ['type' => $type, 'message' => $message];
+    }
+
+    public static function pullFlash(): array
+    {
+        $flashes = $_SESSION['flashes'] ?? [];
+        unset($_SESSION['flashes']);
+        return is_array($flashes) ? $flashes : [];
+    }
+
     public static function clear(): void
     {
         $_SESSION = [];

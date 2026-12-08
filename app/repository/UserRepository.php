@@ -32,11 +32,35 @@ class UserRepository
         return $row ? User::fromRow($row) : null;
     }
 
+    public function count(): int
+    {
+        return (int) $this->db->query('SELECT COUNT(*) FROM users')->fetchColumn();
+    }
+
     /** Crée un compte. Le rôle n'est pas fourni : la base applique 'user' par défaut. */
     public function create(string $name, string $email, string $passwordHash): int
     {
         $stmt = $this->db->prepare('INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)');
         $stmt->execute([$name, $email, $passwordHash]);
         return (int) $this->db->lastInsertId();
+    }
+
+    /** Met à jour le profil. Le rôle et l'e-mail ne sont jamais modifiables ici. */
+    public function updateProfile(int $id, string $name, string $language, bool $notifications): void
+    {
+        $stmt = $this->db->prepare("UPDATE users SET name = ?, language = ?, notifications = ?, updated_at = datetime('now') WHERE id = ?");
+        $stmt->execute([$name, $language, $notifications ? 1 : 0, $id]);
+    }
+
+    public function updatePasswordHash(int $id, string $hash): void
+    {
+        $stmt = $this->db->prepare("UPDATE users SET password_hash = ?, updated_at = datetime('now') WHERE id = ?");
+        $stmt->execute([$hash, $id]);
+    }
+
+    public function markEmailVerified(int $id): void
+    {
+        $stmt = $this->db->prepare("UPDATE users SET email_verified_at = datetime('now'), updated_at = datetime('now') WHERE id = ? AND email_verified_at IS NULL");
+        $stmt->execute([$id]);
     }
 }

@@ -43,6 +43,7 @@ require(__DIR__ . $ds . '..' . $ds . 'utils' . $ds . 'helpers.php');
  * That's a discussion for another day. Suffice to say, that Flight has a basic concept
  * of a services container by registering classes to the Engine class.
  */ 
+$app->set('app_url', $config['app_url'] ?? '');
 require('services.php');
 
 // Whip out the ol' router and we'll pass that to the routes file
