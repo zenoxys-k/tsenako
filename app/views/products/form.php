@@ -31,13 +31,13 @@
 
     <div class="field">
         <label for="name">Nom</label>
-        <input id="name" name="name" type="text" value="<?= e($old['name'] ?? '') ?>" required>
+        <input id="name" name="name" minlength="2" maxlength="120" type="text" value="<?= e($old['name'] ?? '') ?>" required>
         <?php if (isset($errors['name'])) { ?><p class="error"><?= e($errors['name']) ?></p><?php } ?>
     </div>
 
     <div class="field">
         <label for="sku">SKU (référence unique)</label>
-        <input id="sku" name="sku" type="text" value="<?= e($old['sku'] ?? '') ?>" required>
+        <input id="sku" name="sku" minlength="2" maxlength="40" pattern="\s*[A-Za-z0-9_\-]+\s*" type="text" value="<?= e($old['sku'] ?? '') ?>" required>
         <small>Majuscules, chiffres, - ou _ (2 à 40 caractères).</small>
         <?php if (isset($errors['sku'])) { ?><p class="error"><?= e($errors['sku']) ?></p><?php } ?>
     </div>
@@ -57,27 +57,27 @@
 
     <div class="field">
         <label for="description">Description (facultative)</label>
-        <textarea id="description" name="description" rows="4"><?= e($old['description'] ?? '') ?></textarea>
+        <textarea id="description" name="description" maxlength="1000" rows="4"><?= e($old['description'] ?? '') ?></textarea>
         <?php if (isset($errors['description'])) { ?><p class="error"><?= e($errors['description']) ?></p><?php } ?>
     </div>
 
     <div class="field-row">
     <div class="field">
         <label for="price">Prix (Ariary)</label>
-        <input id="price" name="price" type="text" inputmode="numeric" value="<?= e($old['price'] ?? '') ?>" required>
+        <input id="price" name="price" pattern="[0-9]+" type="text" inputmode="numeric" value="<?= e($old['price'] ?? '') ?>" required>
         <?php if (isset($errors['price'])) { ?><p class="error"><?= e($errors['price']) ?></p><?php } ?>
     </div>
 
     <div class="field">
         <label for="stock">Stock</label>
-        <input id="stock" name="stock" type="text" inputmode="numeric" value="<?= e($old['stock'] ?? '') ?>" required>
+        <input id="stock" name="stock" pattern="[0-9]+" type="text" inputmode="numeric" value="<?= e($old['stock'] ?? '') ?>" required>
         <?php if ($productId) { ?><small>Une correction manuelle est inscrite dans les mouvements de stock. Pour entrer ou sortir des articles, utilisez un achat ou une vente.</small><?php } ?>
         <?php if (isset($errors['stock'])) { ?><p class="error"><?= e($errors['stock']) ?></p><?php } ?>
     </div>
 
     <div class="field">
         <label for="min_stock">Seuil d'alerte</label>
-        <input id="min_stock" name="min_stock" type="text" inputmode="numeric" value="<?= e($old['min_stock'] ?? '') ?>" required>
+        <input id="min_stock" name="min_stock" pattern="[0-9]+" type="text" inputmode="numeric" value="<?= e($old['min_stock'] ?? '') ?>" required>
         <?php if (isset($errors['min_stock'])) { ?><p class="error"><?= e($errors['min_stock']) ?></p><?php } ?>
     </div>
     </div>

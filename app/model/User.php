@@ -54,6 +54,7 @@ class User
     public static function passwordIsValid(string $password): bool
     {
         return strlen($password) >= self::PASSWORD_MIN
+            && strlen($password) <= 72
             && preg_match('/[A-Za-z]/', $password) === 1
             && preg_match('/[0-9]/', $password) === 1;
     }

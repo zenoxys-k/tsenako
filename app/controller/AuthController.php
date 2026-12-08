@@ -109,6 +109,11 @@ class AuthController extends BaseController
         if (!$this->checkCsrf()) {
             return;
         }
+        $email = trim((string) ($this->input()['email'] ?? ''));
+        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            $this->render('auth/forgot', ['title' => 'Mot de passe oublié', 'old' => ['email' => $email], 'errors' => ['email' => 'Saisissez une adresse e-mail valide.']], 422);
+            return;
+        }
         $this->service()->requestPasswordReset((string) ($this->input()['email'] ?? ''));
         // Même message que l'adresse existe ou non : on ne révèle rien.
         Session::flash('info', "Si un compte existe pour cette adresse, un lien de réinitialisation vient d'être envoyé. Il est valable 1 heure.");

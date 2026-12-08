@@ -7,6 +7,7 @@
     <div class="field">
         <label for="email">E-mail</label>
         <input id="email" name="email" type="email" required autocomplete="email">
+        <?php if (isset($errors['email'])) { ?><p class="error" role="alert"><?= e($errors['email']) ?></p><?php } ?>
     </div>
 
     <button type="submit" class="btn">Envoyer le lien</button>

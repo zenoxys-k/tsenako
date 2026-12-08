@@ -1,8 +1,9 @@
 <h1><?= e($title) ?></h1>
-<?php foreach ($errors as $m) { ?><p><strong><?= e($m) ?></strong></p><?php } ?>
 <form method="post" action="<?= e($action) ?>">
     <?= \app\utils\Csrf::field() ?>
-    <p><label>Nom <input name="name" value="<?= e($old['name'] ?? '') ?>" required></label></p>
-    <p><label>Description <textarea name="description"><?= e($old['description'] ?? '') ?></textarea></label></p>
+    <p><label>Nom <input name="name" value="<?= e($old['name'] ?? '') ?>" required minlength="2" maxlength="80"></label>
+        <?php if (isset($errors['name'])) { ?><br><strong role="alert"><?= e($errors['name']) ?></strong><?php } ?></p>
+    <p><label>Description <textarea name="description" maxlength="500"><?= e($old['description'] ?? '') ?></textarea></label>
+        <?php if (isset($errors['description'])) { ?><br><strong role="alert"><?= e($errors['description']) ?></strong><?php } ?></p>
     <button>Enregistrer</button> <a href="/categories">Annuler</a>
 </form>

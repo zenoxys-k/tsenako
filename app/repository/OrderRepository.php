@@ -75,7 +75,9 @@ class OrderRepository
                 $findProduct->execute([$productId]);
                 $product = $findProduct->fetch(PDO::FETCH_ASSOC);
                 if (!$product || (int) $product['stock'] < $quantity) {
-                    throw new \DomainException('Un produit est indisponible ou son stock est insuffisant.');
+                    throw new \app\utils\ValidationException(['qty_' . $productId => $product
+                        ? 'Stock insuffisant (disponible : ' . $product['stock'] . ').'
+                        : 'Ce produit n’est plus disponible.']);
                 }
                 $products[$productId] = ['price' => (int) $product['price'], 'quantity' => $quantity];
                 $total += (int) $product['price'] * $quantity;

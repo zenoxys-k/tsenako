@@ -3,23 +3,47 @@ declare(strict_types=1);
 
 namespace app\model;
 
+/**
+ * Table `categories` : catégories uniques du catalogue.
+ */
 class Category
 {
     public const NAME_MIN = 2;
-    public const NAME_MAX = 80;
-    public const DESCRIPTION_MAX = 500;
+    public const NAME_MAX = 60;
+    public const DESCRIPTION_MAX = 255;
+
     public ?int $id = null;
     public string $name = '';
     public ?string $description = null;
-    public int $productCount = 0;
-    public static function fromRow(array $r): self
+    public ?string $createdAt = null;
+
+    /** Champ calculé par jointure (COUNT), absent d'un simple SELECT. */
+    public ?int $productCount = null;
+
+    public static function fromRow(array $row): self
     {
         $c = new self();
-        $c->id = (int) $r['id'];
-        $c->name = (string) $r['name'];
-        $c->description = $r['description'] ?? null;
-        $c->productCount = (int) ($r['product_count'] ?? 0);
+        $c->id = isset($row['id']) ? (int) $row['id'] : null;
+        $c->name = (string) ($row['name'] ?? '');
+        $c->description = $row['description'] ?? null;
+        $c->createdAt = $row['created_at'] ?? null;
+        $c->productCount = isset($row['product_count']) ? (int) $row['product_count'] : null;
         return $c;
     }
-    public function isDeletable(): bool { return $this->productCount === 0; }
+
+    public function isDeletable(): bool
+    {
+        return $this->productCount === 0;
+    }
+
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'description' => $this->description,
+            'created_at' => $this->createdAt,
+            'product_count' => $this->productCount,
+        ];
+    }
 }

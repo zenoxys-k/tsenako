@@ -53,12 +53,13 @@
 // Un formulaire POST ne part qu'une fois : le bouton est désactivé et indique que l'envoi est en cours.
 (function () {
     document.addEventListener('submit', function (event) {
+        if (event.defaultPrevented) { return; }
         var form = event.target;
         if (!(form instanceof HTMLFormElement) || form.method.toLowerCase() !== 'post') { return; }
         if (form.dataset.sent === '1') { event.preventDefault(); return; }
         form.dataset.sent = '1';
         var label = form.dataset.loading;
-        form.querySelectorAll('button[type="submit"]').forEach(function (button) {
+        form.querySelectorAll('button[type="submit"], button:not([type])').forEach(function (button) {
             button.setAttribute('aria-busy', 'true');
             if (label && !button.classList.contains('link')) { button.dataset.label = button.textContent; button.textContent = label; }
             setTimeout(function () { button.disabled = true; }, 0);
@@ -86,7 +87,7 @@
         if (!event.persisted) { return; }
         document.querySelectorAll('form[data-sent]').forEach(function (form) {
             delete form.dataset.sent;
-            form.querySelectorAll('button[type="submit"]').forEach(function (button) {
+            form.querySelectorAll('button[type="submit"], button:not([type])').forEach(function (button) {
                 button.disabled = false; button.removeAttribute('aria-busy');
                 if (button.dataset.label) { button.textContent = button.dataset.label; }
             });

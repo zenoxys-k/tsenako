@@ -57,7 +57,7 @@ class AuthService
 
         // Politique minimale : 8 caractères, au moins 1 lettre et 1 chiffre.
         if (!User::passwordIsValid($password)) {
-            $errors['password'] = 'Le mot de passe doit contenir au moins ' . User::PASSWORD_MIN . ' caractères, dont une lettre et un chiffre.';
+            $errors['password'] = 'Le mot de passe doit contenir de ' . User::PASSWORD_MIN . ' à 72 caractères, dont une lettre et un chiffre.';
         } elseif ($password !== $confirm) {
             $errors['password_confirm'] = 'Les deux mots de passe ne correspondent pas.';
         }
@@ -185,7 +185,7 @@ class AuthService
         $confirm = (string) ($input['new_password_confirm'] ?? '');
         $errors = [];
         if (!User::passwordIsValid($new)) {
-            $errors['new_password'] = 'Le mot de passe doit contenir au moins ' . User::PASSWORD_MIN . ' caractères, dont une lettre et un chiffre.';
+            $errors['new_password'] = 'Le mot de passe doit contenir de ' . User::PASSWORD_MIN . ' à 72 caractères, dont une lettre et un chiffre.';
         } elseif ($new !== $confirm) {
             $errors['new_password_confirm'] = 'Les deux mots de passe ne correspondent pas.';
         }

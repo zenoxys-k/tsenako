@@ -67,15 +67,15 @@ class OrderService
                 $errors['lines'] = 'Les lignes de commande sont invalides.';
                 break;
             }
-            $product = trim((string) ($line['product_id'] ?? ''));
-            $quantity = trim((string) ($line['quantity'] ?? ''));
+            $product = is_scalar($line['product_id'] ?? '') ? trim((string) ($line['product_id'] ?? '')) : '';
+            $quantity = is_scalar($line['quantity'] ?? '') ? trim((string) ($line['quantity'] ?? '')) : 'x';
             if ($quantity === '' || $quantity === '0') {
                 continue;
             }
             if (!preg_match('/^[1-9][0-9]{0,8}$/', $product)) {
                 $errors['lines'] = 'Choisissez un produit pour chaque ligne.';
             } elseif (!preg_match('/^[1-9][0-9]{0,5}$/', $quantity)) {
-                $errors['lines'] = 'La quantité de chaque ligne doit être un entier supérieur à zéro.';
+                $errors['qty_' . $product] = 'Saisissez un entier entre 1 et 999 999.';
             } else {
                 $productId = (int) $product;
                 $lines[$productId] = ($lines[$productId] ?? 0) + (int) $quantity;

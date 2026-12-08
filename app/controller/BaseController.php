@@ -31,7 +31,11 @@ abstract class BaseController
     /** Données envoyées par un formulaire POST. */
     protected function input(): array
     {
-        return $this->app->request()->data->getData();
+        return array_filter(
+            $this->app->request()->data->getData(),
+            static fn ($v, $k) => is_scalar($v) || $k === 'lines',
+            ARRAY_FILTER_USE_BOTH
+        );
     }
 
     /** Utilisateur connecté, relu dans la base (le rôle n'est jamais gardé en session), ou null. */
