@@ -47,6 +47,9 @@ class OrderService
             }
             $product = trim((string) ($line['product_id'] ?? ''));
             $quantity = trim((string) ($line['quantity'] ?? ''));
+            if ($quantity === '' || $quantity === '0') {
+                continue;
+            }
             if (!preg_match('/^[1-9][0-9]{0,8}$/', $product)) {
                 $errors['lines'] = 'Choisissez un produit pour chaque ligne.';
             } elseif (!preg_match('/^[1-9][0-9]{0,5}$/', $quantity)) {
@@ -55,6 +58,9 @@ class OrderService
                 $productId = (int) $product;
                 $lines[$productId] = ($lines[$productId] ?? 0) + (int) $quantity;
             }
+        }
+        if (!$lines && !$errors) {
+            $errors['lines'] = 'Saisissez une quantité pour au moins un produit.';
         }
         if ($errors || !$lines) {
             throw new ValidationException($errors);

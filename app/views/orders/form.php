@@ -1,20 +1,23 @@
-<?php /** @var \app\model\Product[] $products */ ?>
+<?php /** @var \\app\\model\\Product[] $products */ ?>
 <h1>Nouvelle commande</h1>
 <?php if (isset($errors['form'])) { ?><p role="alert"><?= e($errors['form']) ?></p><?php } ?>
+<?php if (isset($errors['lines'])) { ?><p role="alert"><?= e($errors['lines']) ?></p><?php } ?>
 <?php if (!$products) { ?>
     <p>Aucun produit n’est actuellement disponible.</p>
 <?php } else { ?>
     <form method="post" action="/commandes">
-        <label for="product_id">Produit</label>
-        <select id="product_id" name="product_id" required>
-            <?php foreach ($products as $product) { ?>
-                <option value="<?= e($product->id) ?>" <?= (string) ($old['product_id'] ?? '') === (string) $product->id ? 'selected' : '' ?>><?= e($product->name) ?> — <?= e(money($product->price)) ?> (stock : <?= e($product->stock) ?>)</option>
-            <?php } ?>
-        </select>
-        <?php if (isset($errors['product_id'])) { ?><p role="alert"><?= e($errors['product_id']) ?></p><?php } ?>
-        <label for="quantity">Quantité</label>
-        <input id="quantity" name="quantity" type="number" min="1" max="1000000" value="<?= e($old['quantity'] ?? '1') ?>" required>
-        <?php if (isset($errors['quantity'])) { ?><p role="alert"><?= e($errors['quantity']) ?></p><?php } ?>
+        <p>Indiquez une quantité pour chaque produit à ajouter. Les lignes laissées à zéro seront ignorées.</p>
+        <table border="1" cellpadding="4">
+            <thead><tr><th>Produit</th><th>Prix unitaire</th><th>Stock</th><th>Quantité</th></tr></thead>
+            <tbody><?php foreach ($products as $index => $product) { ?>
+                <tr>
+                    <td><?= e($product->name) ?><input type="hidden" name="lines[<?= e($index) ?>][product_id]" value="<?= e($product->id) ?>"></td>
+                    <td><?= e(money($product->price)) ?></td>
+                    <td><?= e($product->stock) ?></td>
+                    <td><input aria-label="Quantité pour <?= e($product->name) ?>" name="lines[<?= e($index) ?>][quantity]" type="number" min="0" max="1000000" value="<?= e($old['lines'][$index]['quantity'] ?? '0') ?>"></td>
+                </tr>
+            <?php } ?></tbody>
+        </table>
         <button type="submit">Confirmer la commande</button>
     </form>
 <?php } ?>

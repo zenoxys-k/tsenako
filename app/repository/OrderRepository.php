@@ -33,30 +33,36 @@ class OrderRepository
         return array_map([Order::class, 'fromRow'], $stmt->fetchAll(PDO::FETCH_ASSOC));
     }
 
-    /** Crée une commande mono-produit et réserve le stock dans une transaction atomique. */
-    public function createForProduct(int $userId, int $productId, int $quantity): int
+    /** Crée une commande multi-lignes et réserve tous les stocks atomiquement. */
+    public function createForLines(int $userId, array $lines): int
     {
         $this->db->beginTransaction();
         try {
-            $stmt = $this->db->prepare('SELECT name, price FROM products WHERE id = ? AND stock >= ?');
-            $stmt->execute([$productId, $quantity]);
-            $product = $stmt->fetch(PDO::FETCH_ASSOC);
-            if (!$product) {
-                throw new \DomainException('Produit indisponible ou stock insuffisant.');
+            $products = [];
+            $total = 0;
+            $findProduct = $this->db->prepare('SELECT price, stock FROM products WHERE id = ?');
+            foreach ($lines as $productId => $quantity) {
+                $findProduct->execute([$productId]);
+                $product = $findProduct->fetch(PDO::FETCH_ASSOC);
+                if (!$product || (int) $product['stock'] < $quantity) {
+                    throw new \DomainException('Un produit est indisponible ou son stock est insuffisant.');
+                }
+                $products[$productId] = ['price' => (int) $product['price'], 'quantity' => $quantity];
+                $total += (int) $product['price'] * $quantity;
             }
-
-            $total = (int) $product['price'] * $quantity;
             $stmt = $this->db->prepare('INSERT INTO orders (user_id, total) VALUES (?, ?)');
             $stmt->execute([$userId, $total]);
             $orderId = (int) $this->db->lastInsertId();
 
-            $stmt = $this->db->prepare('INSERT INTO orderLine (order_id, product_id, quantity, unit_price) VALUES (?, ?, ?, ?)');
-            $stmt->execute([$orderId, $productId, $quantity, (int) $product['price']]);
-
+            $insertLine = $this->db->prepare('INSERT INTO orderLine (order_id, product_id, quantity, unit_price) VALUES (?, ?, ?, ?)');
             $stmt = $this->db->prepare('UPDATE products SET stock = stock - ?, updated_at = datetime(\'now\') WHERE id = ? AND stock >= ?');
-            $stmt->execute([$quantity, $productId, $quantity]);
-            if ($stmt->rowCount() !== 1) {
-                throw new \DomainException('Le stock vient de changer. Réessayez.');
+            foreach ($products as $productId => $product) {
+                $quantity = $product['quantity'];
+                $insertLine->execute([$orderId, $productId, $quantity, $product['price']]);
+                $stmt->execute([$quantity, $productId, $quantity]);
+                if ($stmt->rowCount() !== 1) {
+                    throw new \DomainException('Le stock vient de changer. Réessayez.');
+                }
             }
 
             $this->db->commit();
