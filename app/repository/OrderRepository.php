@@ -94,6 +94,40 @@ class OrderRepository
         return array_map([Order::class, 'fromRow'], $stmt->fetchAll(PDO::FETCH_ASSOC));
     }
 
+    public function findAll(): array
+    {
+        $stmt = $this->db->query('SELECT o.*, u.name AS customer_name FROM orders o JOIN users u ON u.id = o.user_id ORDER BY o.id DESC');
+        return array_map(static function (array $row): Order {
+            $order = Order::fromRow($row);
+            $order->customerName = (string) $row['customer_name'];
+            return $order;
+        }, $stmt->fetchAll(PDO::FETCH_ASSOC));
+    }
+
+    public function createDraft(int $userId): int
+    {
+        $stmt = $this->db->prepare("INSERT INTO orders (user_id, total, status) VALUES (?, 0, 'draft')");
+        $stmt->execute([$userId]);
+        return (int) $this->db->lastInsertId();
+    }
+
+    public function cancelAsManager(int $id, int $managerId): bool
+    {
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare("UPDATE orders SET status = 'cancelled' WHERE id = ? AND status IN ('draft', 'validated')");
+            $stmt->execute([$id]);
+            if ($stmt->rowCount()) {
+                foreach ($this->findLines($id) as $line) $this->moveStock($line->productId, $line->quantity, 'cancel', $id, $managerId);
+            }
+            $this->db->commit();
+            return $stmt->rowCount() === 1;
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) $this->db->rollBack();
+            throw $e;
+        }
+    }
+
     /** Crée une commande multi-lignes et réserve tous les stocks atomiquement. */
     public function createForLines(int $userId, array $lines): int
     {

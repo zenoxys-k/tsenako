@@ -69,18 +69,18 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 08/12/2026 | ETU 1 |
+| Création d'une commande avec plusieurs lignes | [x] | 08/12/2026 | ETU 1 |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 08/12/2026 | ETU 1 |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 08/12/2026 | ETU 1 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 08/12/2026 | ETU 1 |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 08/12/2026 | ETU 1 |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 08/12/2026 | ETU 1 |
+| Annulation d'une commande par le gestionnaire | [x] | 08/12/2026 | ETU 1 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-…
+Le total correspond à la somme des sous-totaux de ses lignes (`quantité × unit_price`). À chaque ajout, la base recalcule le total depuis les lignes enregistrées. Le prix unitaire est copié au moment de l'ajout pour conserver le prix convenu, même si le catalogue change ensuite.
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 

@@ -26,14 +26,14 @@ class OrderController extends BaseController
     {
         $userId = $this->userId();
         if ($userId === null) { $this->app->redirect('/login'); return; }
-        $this->render('orders/index', ['title' => 'Mes commandes', 'orders' => $this->service()->allForUser($userId)]);
+        $admin = $this->currentUser()->isAdmin();
+        $this->render('orders/index', ['title' => $admin ? 'Toutes les commandes' : 'Mes commandes', 'orders' => $admin ? $this->service()->all() : $this->service()->allForUser($userId), 'isAdmin' => $admin]);
     }
 
     public function createForm(): void
     {
         if ($this->userId() === null) { $this->app->redirect('/login'); return; }
-        $products = (new ProductRepository($this->db()))->findAvailable();
-        $this->render('orders/form', ['title' => 'Nouvelle commande', 'products' => $products, 'errors' => [], 'old' => ['quantity' => '1']]);
+        $this->render('orders/form', ['title' => 'Nouvelle commande']);
     }
 
     public function create(): void
@@ -41,17 +41,16 @@ class OrderController extends BaseController
         $userId = $this->userId();
         if ($userId === null) { $this->app->redirect('/login'); return; }
         if (!$this->checkCsrf()) { return; }
-        $input = $this->input();
-        try {
-            $id = $this->service()->create($userId, $input);
-        } catch (ValidationException $e) {
-            $this->render('orders/form', ['title' => 'Nouvelle commande', 'products' => (new ProductRepository($this->db()))->findAvailable(), 'errors' => $e->errors(), 'old' => $input], 422);
-            return;
-        } catch (\DomainException $e) {
-            $this->render('orders/form', ['title' => 'Nouvelle commande', 'products' => (new ProductRepository($this->db()))->findAvailable(), 'errors' => ['form' => $e->getMessage()], 'old' => $input], 422);
-            return;
-        }
+        $id = $this->service()->createDraft($userId);
         $this->app->redirect('/commandes/' . $id);
+    }
+
+    public function managerCancel(string $id): void
+    {
+        $manager = $this->requireAdmin();
+        if ($manager === null || !$this->checkCsrf()) return;
+        $this->service()->cancelAsManager((int) $id, (int) $manager->id);
+        $this->app->redirect('/commandes');
     }
 
     public function show(string $id): void

@@ -24,6 +24,10 @@ class OrderService
         return $this->orders->findAllForUser($userId);
     }
 
+    public function all(): array { return $this->orders->findAll(); }
+    public function createDraft(int $userId): int { return $this->orders->createDraft($userId); }
+    public function cancelAsManager(int $id, int $managerId): bool { return $this->orders->cancelAsManager($id, $managerId); }
+
     public function getForUser(int $id, int $userId): array
     {
         $order = $this->orders->findForUser($id, $userId);
