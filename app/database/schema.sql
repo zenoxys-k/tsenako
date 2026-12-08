@@ -10,8 +10,13 @@ CREATE TABLE IF NOT EXISTS users (
     name          TEXT NOT NULL,
     email         TEXT NOT NULL UNIQUE COLLATE NOCASE,
     password_hash TEXT NOT NULL,                                          -- jamais de mot de passe en clair
-    role          TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('admin', 'user')),  -- attribué côté serveur
-    created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+    role                 TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('admin', 'user')),  -- attribué côté serveur
+    notifications_enabled INTEGER NOT NULL DEFAULT 0,
+    created_at           TEXT NOT NULL DEFAULT (datetime('now')),
+    email_verified_at    TEXT,
+    language             TEXT NOT NULL DEFAULT 'fr',
+    notifications        INTEGER NOT NULL DEFAULT 1,
+    updated_at           TEXT
 );
 
 CREATE TABLE
@@ -40,3 +45,41 @@ CREATE TABLE
         created_at TEXT NOT NULL DEFAULT (datetime ('now')),
         updated_at TEXT NOT NULL DEFAULT (datetime ('now'))
     );
+-- BESOIN 4 : index pour que liste, tri, filtre et recherche restent rapides.
+CREATE INDEX IF NOT EXISTS idx_products_deleted ON products (deleted_at);
+
+CREATE INDEX IF NOT EXISTS idx_products_category ON products (category_id);
+
+CREATE INDEX IF NOT EXISTS idx_products_owner ON products (owner_id);
+
+CREATE INDEX IF NOT EXISTS idx_products_name ON products (name);
+
+CREATE INDEX IF NOT EXISTS idx_products_created ON products (created_at);
+CREATE TABLE IF NOT EXISTS audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER REFERENCES users(id) ON DELETE SET NULL, action TEXT NOT NULL, entity TEXT NOT NULL, entity_id INTEGER, details TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')));
+CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')));
+CREATE TABLE IF NOT EXISTS stock_movements (id INTEGER PRIMARY KEY AUTOINCREMENT, product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE, type TEXT NOT NULL, quantity INTEGER NOT NULL, stock_after INTEGER NOT NULL, order_id INTEGER REFERENCES orders(id) ON DELETE SET NULL, user_id INTEGER REFERENCES users(id) ON DELETE SET NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')));
+
+CREATE TABLE
+    IF NOT EXISTS user_tokens (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+        type TEXT NOT NULL CHECK (type IN ('password_reset', 'email_verify')),
+        token_hash TEXT NOT NULL UNIQUE,
+        expires_at TEXT NOT NULL, -- tout jeton expire
+        used_at TEXT,
+        created_at TEXT NOT NULL DEFAULT (datetime ('now'))
+    );
+
+CREATE INDEX IF NOT EXISTS idx_user_tokens_user ON user_tokens (user_id, type);
+
+-- Limite de tentatives de connexion.
+CREATE TABLE
+    IF NOT EXISTS login_attempts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        email TEXT NOT NULL COLLATE NOCASE,
+        ip_address TEXT NOT NULL,
+        success INTEGER NOT NULL DEFAULT 0 CHECK (success IN (0, 1)),
+        attempted_at TEXT NOT NULL DEFAULT (datetime ('now'))
+    );
+
+CREATE INDEX IF NOT EXISTS idx_login_attempts ON login_attempts (email, ip_address, attempted_at);
