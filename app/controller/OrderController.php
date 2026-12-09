@@ -27,7 +27,13 @@ class OrderController extends BaseController
         $userId = $this->userId();
         if ($userId === null) { $this->app->redirect('/login'); return; }
         $admin = $this->currentUser()->isAdmin();
-        $this->render('orders/index', ['title' => $admin ? 'Toutes les commandes' : 'Mes commandes', 'orders' => $admin ? $this->service()->all() : $this->service()->allForUser($userId), 'isAdmin' => $admin]);
+        $filters = [];
+        $query = $this->app->request()->query;
+        foreach (['du', 'au'] as $key) {
+            if (is_string($query[$key]) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $query[$key])) $filters[$key] = $query[$key];
+        }
+        if (in_array($query['statut'], [...\app\model\Order::STATUSES, 'ca'], true)) $filters['statut'] = $query['statut'];
+        $this->render('orders/index', ['title' => $admin ? 'Toutes les commandes' : 'Mes commandes', 'orders' => (new OrderRepository($this->db()))->search($admin ? null : $userId, $filters), 'isAdmin' => $admin, 'filters' => $filters]);
     }
 
     public function createForm(): void

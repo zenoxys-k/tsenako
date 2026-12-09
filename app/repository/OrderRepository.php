@@ -112,6 +112,45 @@ class OrderRepository
         }, $stmt->fetchAll(PDO::FETCH_ASSOC));
     }
 
+    /** Filtre unique, partagé par la liste et le tableau de bord. $userId null = toutes les commandes. */
+    private function where(?int $userId, array $filters): array
+    {
+        $where = ['1 = 1'];
+        $params = [];
+        if ($userId !== null) { $where[] = 'o.user_id = ?'; $params[] = $userId; }
+        if (!empty($filters['du'])) { $where[] = 'date(o.created_at) >= ?'; $params[] = $filters['du']; }
+        if (!empty($filters['au'])) { $where[] = 'date(o.created_at) <= ?'; $params[] = $filters['au']; }
+        if (!empty($filters['statut'])) {
+            // « ca » = commandes qui comptent dans le chiffre d'affaires
+            $statuses = $filters['statut'] === 'ca' ? [Order::STATUS_VALIDATED, Order::STATUS_DELIVERED] : [$filters['statut']];
+            $where[] = 'o.status IN (' . implode(',', array_fill(0, count($statuses), '?')) . ')';
+            array_push($params, ...$statuses);
+        }
+        return [implode(' AND ', $where), $params];
+    }
+
+    /** @return Order[] */
+    public function search(?int $userId, array $filters): array
+    {
+        [$where, $params] = $this->where($userId, $filters);
+        $stmt = $this->db->prepare("SELECT o.*, u.name AS customer_name FROM orders o JOIN users u ON u.id = o.user_id WHERE $where ORDER BY o.id DESC");
+        $stmt->execute($params);
+        return array_map(static function (array $row): Order {
+            $order = Order::fromRow($row);
+            $order->customerName = (string) $row['customer_name'];
+            return $order;
+        }, $stmt->fetchAll(PDO::FETCH_ASSOC));
+    }
+
+    /** Nombre et montant par jour : ['2026-12-09' => ['nb' => 2, 'total' => 5000]]. */
+    public function daily(?int $userId, array $filters): array
+    {
+        [$where, $params] = $this->where($userId, $filters);
+        $stmt = $this->db->prepare("SELECT date(o.created_at) AS jour, COUNT(*) AS nb, SUM(o.total) AS total FROM orders o WHERE $where GROUP BY jour");
+        $stmt->execute($params);
+        return array_column($stmt->fetchAll(PDO::FETCH_ASSOC), null, 'jour');
+    }
+
     public function createDraft(int $userId): int
     {
         $stmt = $this->db->prepare("INSERT INTO orders (user_id, total, status) VALUES (?, 0, 'draft')");

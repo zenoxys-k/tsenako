@@ -66,6 +66,8 @@ $router->post('/categories/@id:[0-9]+/modifier', [ $c, 'update' ]);
 $router->get('/categories/@id:[0-9]+/supprimer', [ $c, 'deleteConfirm' ]);
 $router->post('/categories/@id:[0-9]+/supprimer', [ $c, 'delete' ]);
 
+$router->get('/tableau-de-bord', [ \app\controller\DashboardController::class, 'index' ]);
+
 // Commandes personnelles (accès réservé aux utilisateurs connectés).
 $router->get('/commandes', [ OrderController::class, 'index' ]);
 $router->get('/commandes/nouvelle', [ OrderController::class, 'createForm' ]);

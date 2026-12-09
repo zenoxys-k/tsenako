@@ -24,6 +24,7 @@
         <?php if ($currentUser && $currentUser->isAdmin()) { ?><a href="/categories">Catégories</a><?php } ?>
         <?php if ($currentUser) { ?>
             <span>Connecté : <?= e($currentUser->name) ?></span>
+            <a href="/tableau-de-bord">Tableau de bord</a>
             <a href="/commandes">Mes commandes</a>
             <!-- Déconnexion en POST -->
             <form method="post" action="/logout" style="display:inline">
