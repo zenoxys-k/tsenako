@@ -52,6 +52,14 @@ class UserRepository
         $stmt->execute([$name, $language, $notifications ? 1 : 0, $id]);
     }
 
+    /** Modifie le nom et l'e-mail ; un nouvel e-mail redevient « non confirmé ». Le rôle n'est pas dans la requête. */
+    public function updateIdentity(int $id, string $name, string $email, bool $resetVerification): void
+    {
+        $verification = $resetVerification ? 'email_verified_at = NULL, ' : '';
+        $stmt = $this->db->prepare("UPDATE users SET name = ?, email = ?, {$verification}updated_at = datetime('now') WHERE id = ?");
+        $stmt->execute([$name, $email, $id]);
+    }
+
     public function updatePasswordHash(int $id, string $hash): void
     {
         $stmt = $this->db->prepare("UPDATE users SET password_hash = ?, updated_at = datetime('now') WHERE id = ?");

@@ -68,6 +68,11 @@ $router->post('/categories/@id:[0-9]+/supprimer', [ $c, 'delete' ]);
 
 $router->get('/tableau-de-bord', [ \app\controller\DashboardController::class, 'index' ]);
 
+// Profil : toujours celui de l'utilisateur connecté (aucun identifiant dans l'adresse).
+$router->get('/profil', [ \app\controller\ProfileController::class, 'show' ]);
+$router->post('/profil', [ \app\controller\ProfileController::class, 'updateInfo' ]);
+$router->post('/profil/mot-de-passe', [ \app\controller\ProfileController::class, 'updatePassword' ]);
+
 // Commandes personnelles (accès réservé aux utilisateurs connectés).
 $router->get('/commandes', [ OrderController::class, 'index' ]);
 $router->get('/commandes/nouvelle', [ OrderController::class, 'createForm' ]);
