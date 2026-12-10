@@ -62,6 +62,9 @@ $app->set('csp_nonce', $nonce);
  *           User Configuration               *
  **********************************************/
 return [
+	// true UNIQUEMENT sur un poste de développement : affiche les erreurs détaillées.
+	'debug' => false,
+
 	/**************************************
 	 *         Database Settings          *
 	 **************************************/

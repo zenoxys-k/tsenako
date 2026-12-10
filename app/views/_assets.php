@@ -35,6 +35,11 @@
 .source { font-size: .8125rem; opacity: .8; }
 .btn[disabled], button[disabled] { opacity: .6; cursor: progress; }
 [hidden] { display: none !important; }
+/* Le sens d'un message est dit par une icône et un mot, pas seulement par la couleur. */
+.flash-success::before { content: "✔ Succès : "; font-weight: 700; }
+.flash-error::before { content: "✖ Erreur : "; font-weight: 700; }
+.flash-info::before { content: "ℹ Information : "; font-weight: 700; }
+.error::before, strong[role="alert"]::before { content: "⚠ "; }
 .lines { border: 0; margin: 0 0 1rem; padding: 0; }
 .lines legend { font-weight: 600; margin-bottom: .5rem; }
 .line-row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-start; margin: 0 0 .75rem; padding-bottom: .75rem; border-bottom: 1px solid rgba(128,128,128,.3); }
@@ -58,7 +63,7 @@
         if (!(form instanceof HTMLFormElement) || form.method.toLowerCase() !== 'post') { return; }
         if (form.dataset.sent === '1') { event.preventDefault(); return; }
         form.dataset.sent = '1';
-        var label = form.dataset.loading;
+        var label = form.dataset.loading || 'Envoi en cours…';
         form.querySelectorAll('button[type="submit"], button:not([type])').forEach(function (button) {
             button.setAttribute('aria-busy', 'true');
             if (label && !button.classList.contains('link')) { button.dataset.label = button.textContent; button.textContent = label; }

@@ -61,9 +61,12 @@ use Tracy\Debugger;
  *
  * For more options, see https://tracy.nette.org/en/configuration
  **********************************************/
-Debugger::enable(); // Auto-detects environment
+// Traces techniques seulement si config.php contient 'debug' => true ; jamais par défaut, même en local.
+Debugger::enable(!empty($config['debug']) ? Debugger::Development : Debugger::Production);
+Debugger::$errorTemplate = __DIR__ . $ds . '..' . $ds . 'views' . $ds . 'errors' . $ds . '500.php';
 // Debugger::enable(Debugger::Development); // Explicitly set environment
 // Debugger::enable('23.75.345.200'); // Restrict debug bar to specific IPs
+Debugger::$showBar = !empty($config['debug']); // barre et extensions de débogage : développement seulement
 Debugger::$logDirectory = __DIR__ . $ds . '..' . $ds . 'log'; // Log directory
 Debugger::$strictMode = true; // Show all errors (set to E_ALL & ~E_DEPRECATED for less noise)
 // Debugger::$maxLen = 1000; // Max length of dumped variables (default: 150)

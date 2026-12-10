@@ -1,5 +1,5 @@
 <h1>Corbeille</h1>
-<?php if (!$items) { ?><p>La corbeille est vide.</p><?php } ?>
+<?php if (!$items) { ?><p class="empty">La corbeille est vide. Les produits que vous supprimez apparaissent ici et peuvent être restaurés. <a href="/produits">Voir les produits</a></p><?php } ?>
 <?php foreach ($items as $p) { ?>
     <p><?= e($p->name) ?> (<?= e($p->sku) ?>)</p>
     <?php foreach (['restaurer' => 'Restaurer'] + ($currentUser->isAdmin() ? ['purger' => 'Supprimer définitivement'] : []) as $a => $label) { ?>

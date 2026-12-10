@@ -116,6 +116,7 @@ class CategoryController extends BaseController
             // Catégorie encore utilisée : on réaffiche la confirmation avec le message.
             $this->render('categories/delete', [
                 'title' => 'Supprimer la catégorie', 'category' => $this->service()->get((int) $id), 'errors' => $e->errors(),
+                'breadcrumbs' => [['Catégories', '/categories'], ['Supprimer', null]],
             ], 422);
             return;
         }

@@ -22,6 +22,12 @@ class OrderController extends BaseController
         return $this->currentUser()->id ?? null;
     }
 
+    /** Adresse de la liste avec les derniers filtres de l'utilisateur. */
+    private function listUrl(): string
+    {
+        return query_url('/commandes', (array) ($_SESSION['orders_list'] ?? []));
+    }
+
     public function index(): void
     {
         $userId = $this->userId();
@@ -33,13 +39,14 @@ class OrderController extends BaseController
             if (is_string($query[$key]) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $query[$key])) $filters[$key] = $query[$key];
         }
         if (in_array($query['statut'], [...\app\model\Order::STATUSES, 'ca'], true)) $filters['statut'] = $query['statut'];
-        $this->render('orders/index', ['title' => $admin ? 'Toutes les commandes' : 'Mes commandes', 'orders' => (new OrderRepository($this->db()))->search($admin ? null : $userId, $filters), 'isAdmin' => $admin, 'filters' => $filters]);
+        $_SESSION['orders_list'] = $filters;
+        $this->render('orders/index', ['breadcrumbs' => [[$admin ? 'Toutes les commandes' : 'Mes commandes', null]], 'title' => $admin ? 'Toutes les commandes' : 'Mes commandes', 'orders' => (new OrderRepository($this->db()))->search($admin ? null : $userId, $filters), 'isAdmin' => $admin, 'filters' => $filters]);
     }
 
     public function createForm(): void
     {
         if ($this->userId() === null) { $this->app->redirect('/login'); return; }
-        $this->render('orders/form', ['title' => 'Nouvelle commande']);
+        $this->render('orders/form', ['title' => 'Nouvelle commande', 'listUrl' => $this->listUrl(), 'breadcrumbs' => [['Commandes', $this->listUrl()], ['Nouvelle commande', null]]]);
     }
 
     public function create(): void
@@ -48,6 +55,7 @@ class OrderController extends BaseController
         if ($userId === null) { $this->app->redirect('/login'); return; }
         if (!$this->checkCsrf()) { return; }
         $id = $this->service()->createDraft($userId);
+        \app\utils\Session::flash('success', 'Brouillon créé. Ajoutez maintenant un produit.');
         $this->app->redirect('/commandes/' . $id);
     }
 
@@ -60,7 +68,7 @@ class OrderController extends BaseController
         } else {
             \app\utils\Session::flash('error', 'Cette commande ne peut plus être annulée.');
         }
-        $this->app->redirect('/commandes');
+        $this->app->redirect($this->listUrl());
     }
 
     public function show(string $id): void
@@ -76,12 +84,11 @@ class OrderController extends BaseController
         $data += (new OrderRepository($this->db()))->findWithCustomer((int) $id) ?? [];
         $data['products'] = (new ProductRepository($this->db()))->findAvailable();
         $data['isOwner'] = $data['order']->userId === $userId;
-        $data['lineError'] = $_SESSION['line_error'] ?? null;
         $data['old'] = $_SESSION['line_old'] ?? [];
-        unset($_SESSION['line_error'], $_SESSION['line_old']);
-        $data['statusError'] = $_SESSION['order_status_error'] ?? null;
-        unset($_SESSION['order_status_error']);
-        $this->render('orders/show', ['title' => 'Commande #' . $id] + $data);
+        unset($_SESSION['line_old']);
+        $data['listUrl'] = $this->listUrl();
+        $data['breadcrumbs'] = [['Commandes', $this->listUrl()], ['Commande #' . (int) $id, null]];
+        $this->render('orders/show', ['title' => 'Commande #' . (int) $id] + $data);
     }
 
     public function addLine(string $id): void
@@ -91,11 +98,12 @@ class OrderController extends BaseController
         if (!$this->checkCsrf()) return;
         try {
             $this->service()->addLine((int) $id, $userId, $this->input());
+            \app\utils\Session::flash('success', 'Ligne ajoutée à la commande.');
         } catch (NotFoundException $e) {
             $this->abort(404); return;
         } catch (ValidationException | \DomainException $e) {
             $_SESSION['line_old'] = $this->input();
-            $_SESSION['line_error'] = $e instanceof ValidationException ? array_values($e->errors())[0] : $e->getMessage();
+            \app\utils\Session::flash('error', $e instanceof ValidationException ? array_values($e->errors())[0] : $e->getMessage());
         }
         $this->app->redirect('/commandes/' . (int) $id);
     }
@@ -106,12 +114,18 @@ class OrderController extends BaseController
         if ($userId === null) { $this->app->redirect('/login'); return; }
         if (!$this->checkCsrf()) { return; }
         try {
-            $this->service()->changeStatus((int) $id, $userId, (string) ($this->input()['status'] ?? ''));
+            $status = (string) ($this->input()['status'] ?? '');
+            $this->service()->changeStatus((int) $id, $userId, $status);
+            \app\utils\Session::flash('success', [
+                'validated' => 'Commande validée.',
+                'delivered' => 'Commande marquée comme livrée.',
+                'cancelled' => 'Commande annulée, stock remis à jour.',
+            ][$status]);
         } catch (NotFoundException $e) {
             $this->abort(404);
             return;
         } catch (ValidationException $e) {
-            $_SESSION['order_status_error'] = array_values($e->errors())[0];
+            \app\utils\Session::flash('error', array_values($e->errors())[0]);
         }
         $this->app->redirect('/commandes/' . (int) $id);
     }

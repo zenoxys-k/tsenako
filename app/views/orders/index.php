@@ -5,7 +5,7 @@
     <p>Liste filtrée : <strong><?= count($orders) ?></strong> commande(s), total <strong><?= e(money(array_sum(array_column($orders, 'total')))) ?></strong>. <a href="/commandes">Retirer le filtre</a></p>
 <?php } ?>
 <?php if (!$orders) { ?>
-    <p><?= empty($filters) ? 'Vous n’avez pas encore de commande.' : 'Aucune commande pour ce filtre.' ?></p>
+    <p class="empty"><?= empty($filters) ? 'Aucune commande pour le moment. Cliquez sur « Passer une commande » pour créer la première.' : 'Aucune commande pour ce filtre. Retirez le filtre pour tout afficher.' ?></p>
 <?php } else { ?>
     <table border="1" cellpadding="4">
         <thead><tr><th>Commande</th><?php if (!empty($isAdmin)) { ?><th>Client</th><?php } ?><th>Date</th><th>Statut</th><th>Total</th><?php if (!empty($isAdmin)) { ?><th>Gestion</th><?php } ?></tr></thead>

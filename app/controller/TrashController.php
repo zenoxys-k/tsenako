@@ -5,7 +5,7 @@ namespace app\controller;
 
 use app\repository\{AuditRepository, CategoryRepository, ProductRepository};
 use app\service\ProductService;
-use app\utils\{ForbiddenException, NotFoundException, Session};
+use app\utils\{ForbiddenException, NotFoundException, Session, ValidationException};
 
 class TrashController extends BaseController
 {
@@ -20,10 +20,17 @@ class TrashController extends BaseController
             return;
         }
         $page = (int) ($this->app->request()->query['page'] ?? 1);
-        $this->render('products/trash', ['title' => 'Corbeille'] + $this->service()->trash($user, $page));
+        $data = $this->service()->trash($user, $page);
+        $_SESSION['trash_page'] = $data['page'];   // pour revenir à la même page après une action
+        $this->render('products/trash', ['title' => 'Corbeille', 'breadcrumbs' => [['Produits', '/produits'], ['Corbeille', null]]] + $data);
     }
     public function restore(string $id): void { $this->act('restore', (int) $id, 'Produit restauré.'); }
     public function purge(string $id): void { $this->act('purge', (int) $id, 'Produit supprimé définitivement.'); }
+    private function backToTrash(): void
+    {
+        $page = (int) ($_SESSION['trash_page'] ?? 1);
+        $this->app->redirect($page > 1 ? '/corbeille?page=' . $page : '/corbeille');
+    }
     private function act(string $method, int $id, string $message): void
     {
         $user = $this->requireUser();
@@ -38,8 +45,12 @@ class TrashController extends BaseController
         } catch (ForbiddenException $e) {
             $this->forbidden($e->getMessage());
             return;
+        } catch (ValidationException $e) {
+            Session::flash('error', array_values($e->errors())[0]);
+            $this->backToTrash();
+            return;
         }
         Session::flash('success', $message);
-        $this->app->redirect('/corbeille');
+        $this->backToTrash();
     }
 }

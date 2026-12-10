@@ -12,7 +12,7 @@
 
 <h2>Chiffre d’affaires par jour</h2>
 <?php $max = max($series); if ($max === 0) { ?>
-    <p>Aucune vente sur cette période.</p>
+    <p class="empty">Aucune vente sur cette période. Choisissez une période plus longue ou <a href="/commandes/nouvelle">passez une commande</a>.</p>
 <?php } else { $step = 600 / count($series); $i = 0; ?>
     <svg class="chart" viewBox="0 0 600 200" role="img" aria-label="Chiffre d’affaires par jour, détail dans le tableau ci-dessous">
         <text x="0" y="14">Maximum : <?= e(money($max)) ?></text>

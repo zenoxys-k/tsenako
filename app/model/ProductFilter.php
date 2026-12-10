@@ -45,6 +45,7 @@ class ProductFilter
     /** Construit un filtre sûr à partir de $_GET (toute valeur invalide revient au défaut). */
     public static function fromQuery(array $query): self
     {
+        $query = array_filter($query, 'is_scalar');   // ?q[]=x est ignoré
         $f = new self();
         $f->search = mb_substr(trim((string) ($query['q'] ?? '')), 0, self::SEARCH_MAX);
 

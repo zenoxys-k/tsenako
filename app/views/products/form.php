@@ -52,6 +52,7 @@
                 </option>
             <?php } ?>
         </select>
+        <?php if (!$categories) { ?><p class="empty">Aucune catégorie disponible. <?php if ($currentUser->isAdmin()) { ?><a href="/categories/nouveau">Créez d’abord une catégorie</a>.<?php } else { ?>Demandez à un administrateur d’en créer une.<?php } ?></p><?php } ?>
         <?php if (isset($errors['category_id'])) { ?><p class="error"><?= e($errors['category_id']) ?></p><?php } ?>
     </div>
 

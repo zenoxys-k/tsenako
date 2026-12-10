@@ -135,7 +135,7 @@ abstract class BaseController
         if (Csrf::isValid($this->input()['_csrf'] ?? null)) {
             return true;
         }
-        $this->abort(403);
+        $this->forbidden('Votre formulaire a expiré et rien n’a été enregistré. Revenez à la page précédente, rechargez-la, puis réessayez.');
         return false;
     }
 }

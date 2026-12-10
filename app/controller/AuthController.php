@@ -47,7 +47,7 @@ class AuthController extends BaseController
         } catch (ValidationException $e) {
             // On réaffiche le formulaire avec les erreurs et les valeurs saisies (sauf les mots de passe).
             unset($input['password'], $input['password_confirm']);
-            $this->render('auth/register', ['title' => 'Inscription', 'errors' => $e->errors(), 'old' => $input], 422);
+            $this->render('auth/register', ['title' => 'Inscription', 'errors' => $e->errors(), 'old' => $input, 'breadcrumbs' => [['Accueil', '/'], ['Inscription', null]]], 422);
             return;
         }
         Session::flash('success', 'Compte créé. Un lien de confirmation a été envoyé à votre adresse e-mail. Vous pouvez déjà vous connecter.');
@@ -72,7 +72,7 @@ class AuthController extends BaseController
             $user = $this->service()->login($input, (string) $this->app->request()->ip);
         } catch (ValidationException $e) {
             unset($input['password']);
-            $this->render('auth/login', ['title' => 'Connexion', 'errors' => $e->errors(), 'old' => $input], 422);
+            $this->render('auth/login', ['title' => 'Connexion', 'errors' => $e->errors(), 'old' => $input, 'breadcrumbs' => [['Accueil', '/'], ['Connexion', null]]], 422);
             return;
         }
         Session::regenerate();               // nouvel identifiant de session après connexion
@@ -111,7 +111,7 @@ class AuthController extends BaseController
         }
         $email = trim((string) ($this->input()['email'] ?? ''));
         if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-            $this->render('auth/forgot', ['title' => 'Mot de passe oublié', 'old' => ['email' => $email], 'errors' => ['email' => 'Saisissez une adresse e-mail valide.']], 422);
+            $this->render('auth/forgot', ['title' => 'Mot de passe oublié', 'old' => ['email' => $email], 'errors' => ['email' => 'Saisissez une adresse e-mail valide.'], 'breadcrumbs' => [['Accueil', '/'], ['Connexion', '/login'], ['Mot de passe oublié', null]]], 422);
             return;
         }
         $this->service()->requestPasswordReset((string) ($this->input()['email'] ?? ''));
