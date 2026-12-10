@@ -127,7 +127,7 @@ a:hover { color: var(--primary-hover); text-decoration-thickness: 2px; }
 .skip:focus { left: .5rem; }
 
 /* ---------- Boutons ---------- */
-.btn, button.btn {
+.btn {
     display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
     padding: .55rem 1rem;
     border: 1px solid var(--primary);
@@ -411,7 +411,7 @@ form > .btn + .btn { margin-left: .4rem; }
 
 /* ---------- Mobile : le menu passe en haut ---------- */
 @media (max-width: 860px) {
-    .shell { grid-template-columns: minmax(0, 1fr); }
+    .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
     .sidebar { min-width: 0; }
     .sidebar {
         position: sticky; top: 0; z-index: 20; height: auto;
@@ -446,4 +446,17 @@ form > .btn + .btn { margin-left: .4rem; }
     .sidebar, .guest-bar, footer, .actions { display: none !important; }
     .shell { display: block; }
     body { background: #fff; color: #000; }
+}
+
+/* ---------- Harmonisation (étape 9) ---------- */
+.account[aria-current="page"], .guest-bar nav a[aria-current="page"]:not(.btn) { background: var(--side-active); color: #fff; }
+form.inline { display: inline-block; margin: 0 .4rem .75rem 0; }
+.sidebar form.inline { margin: 0; }
+.form-panel .btn { margin-top: .25rem; }
+ul.panel { list-style-position: inside; }
+@media (max-width: 860px) {
+    .btn, .menu a, .pager a, input, select { min-height: 44px; }
+    input[type="checkbox"] { min-height: 0; }
+    .guest-bar { flex-wrap: wrap; }
+    .filters .field, .filters input[type="search"] { width: 100%; min-width: 0; }
 }
