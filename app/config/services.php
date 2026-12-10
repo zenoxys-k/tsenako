@@ -103,6 +103,9 @@ if (isset($config['database']['file_path']) === true) {
 	$db->exec('PRAGMA foreign_keys = ON');
 	$db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 	$db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+
+	// Ajoute automatiquement les colonnes apparues depuis la création de la base.
+	(require __DIR__ . $ds . '..' . $ds . 'database' . $ds . 'upgrade.php')($db);
 }
 
 /**********************************************

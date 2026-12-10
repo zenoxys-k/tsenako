@@ -31,5 +31,5 @@ ils sont effacés directement, sans corbeille.
 
 ## Base existante
 
-Après la mise à jour du code, lancer une fois `php app/database/init_db.php` (sans `--fresh`, qui efface tout).
-La commande ajoute `categories.deleted_at` et conserve les données.
+La colonne `categories.deleted_at` est ajoutée automatiquement à la première requête
+(`database/upgrade.php`). Les données sont conservées ; aucune commande n'est à lancer.

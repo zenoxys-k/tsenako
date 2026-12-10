@@ -1,0 +1,2 @@
+[2026-12-10 14-58-01] PDOException: SQLSTATE[HY000]: General error: 1 no such column: deleted_at #HY000 in /home/harry/tsenako/app/repository/CategoryRepository.php:22  @  http://localhost:8000/produits  @@  exception--2026-12-10--14-58--3268748aee.html
+[2026-12-10 14-58-15] PDOException: SQLSTATE[HY000]: General error: 1 no such column: deleted_at #HY000 in /home/harry/tsenako/app/repository/CategoryRepository.php:22  @  http://localhost:8000/produits  @@  exception--2026-12-10--14-58--3268748aee.html
