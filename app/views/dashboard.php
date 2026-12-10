@@ -4,7 +4,7 @@
         <a href="/tableau-de-bord?periode=<?= $p ?>"<?= $p === $days ? ' aria-current="true"' : '' ?>><?= $p ?> jours</a>
     <?php } ?>
 </nav>
-<ul>
+<ul class="panel">
     <li>Commandes du jour (<?= e(date('d/m/Y', strtotime($today))) ?>) : <a href="<?= e($todayUrl) ?>"><strong><?= $todayCount ?></strong></a></li>
     <li>Chiffre d’affaires sur <?= $days ?> jours : <a href="<?= e($salesUrl) ?>"><strong><?= e(money($revenue)) ?></strong></a></li>
     <li>Commandes en attente de livraison (toutes dates) : <a href="<?= e($pendingUrl) ?>"><strong><?= $pendingCount ?></strong></a></li>

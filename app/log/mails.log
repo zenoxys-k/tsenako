@@ -1,0 +1,6 @@
+[2026-12-10 15:21:45 UTC] À : admin@example.com | Objet : Confirmez votre adresse e-mail
+Bonjour Administrateur,
+
+Pour confirmer votre adresse, ouvrez ce lien (valable 24 heures) :
+http://localhost:8000/verification/6784e76fa46e6be01284e816123b4549c455b35cb24d339d4ac8cf10c9eaf20b
+
