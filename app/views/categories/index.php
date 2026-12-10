@@ -5,7 +5,7 @@
 <?php } ?>
 <ul>
 <?php foreach ($categories as $c) { ?>
-    <li><?= e($c->name) ?> (<?= e($c->productCount) ?>)
+    <li><?= e($c->name) ?> (<?= e($c->activeCount) ?>)
         <a href="/categories/<?= e($c->id) ?>/modifier">Modifier</a>
         <a href="/categories/<?= e($c->id) ?>/supprimer">Supprimer</a></li>
 <?php } ?>

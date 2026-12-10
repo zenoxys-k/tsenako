@@ -57,6 +57,9 @@ $router->get('/corbeille', [ \app\controller\TrashController::class, 'index' ]);
 $router->post('/corbeille/@id:[0-9]+/restaurer', [ \app\controller\TrashController::class, 'restore' ]);
 $router->post('/corbeille/@id:[0-9]+/purger', [ \app\controller\TrashController::class, 'purge' ]);
 
+$router->post('/corbeille/categories/@id:[0-9]+/restaurer', [ \app\controller\TrashController::class, 'restoreCategory' ]);
+$router->post('/corbeille/categories/@id:[0-9]+/purger', [ \app\controller\TrashController::class, 'purgeCategory' ]);
+
 $c = \app\controller\CategoryController::class;
 $router->get('/categories', [ $c, 'index' ]);
 $router->get('/categories/nouveau', [ $c, 'createForm' ]);

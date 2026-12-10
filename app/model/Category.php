@@ -20,6 +20,9 @@ class Category
     /** Champ calculé par jointure (COUNT), absent d'un simple SELECT. */
     public ?int $productCount = null;
 
+    public ?int $activeCount = null;
+    public ?string $deletedAt = null;
+
     public static function fromRow(array $row): self
     {
         $c = new self();
@@ -28,6 +31,8 @@ class Category
         $c->description = $row['description'] ?? null;
         $c->createdAt = $row['created_at'] ?? null;
         $c->productCount = isset($row['product_count']) ? (int) $row['product_count'] : null;
+        $c->activeCount = isset($row['active_count']) ? (int) $row['active_count'] : null;
+        $c->deletedAt = $row['deleted_at'] ?? null;
         return $c;
     }
 

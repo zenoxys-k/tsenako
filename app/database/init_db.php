@@ -22,6 +22,12 @@ $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 $pdo->exec(file_get_contents(__DIR__ . '/schema.sql'));
 echo "Schéma appliqué (schema.sql).\n";
 
+// Mise à niveau d'une base existante : CREATE TABLE IF NOT EXISTS n'ajoute pas les nouvelles colonnes.
+if (!in_array('deleted_at', $pdo->query('PRAGMA table_info(categories)')->fetchAll(PDO::FETCH_COLUMN, 1), true)) {
+    $pdo->exec('ALTER TABLE categories ADD COLUMN deleted_at TEXT');
+    echo "Colonne categories.deleted_at ajoutée.\n";
+}
+
 if (!in_array('--no-seed', $args, true)) {
     $alreadySeeded = (int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn() > 0;
     if ($alreadySeeded) {

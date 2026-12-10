@@ -120,7 +120,7 @@ class CategoryController extends BaseController
             ], 422);
             return;
         }
-        Session::flash('success', 'Catégorie supprimée.');
+        Session::flash('success', 'Catégorie déplacée dans la corbeille.');
         $this->app->redirect('/categories');
     }
 

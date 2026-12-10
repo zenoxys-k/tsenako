@@ -28,7 +28,8 @@ CREATE TABLE
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL UNIQUE COLLATE NOCASE,
         description TEXT,
-        created_at TEXT NOT NULL DEFAULT (datetime ('now'))
+        created_at TEXT NOT NULL DEFAULT (datetime ('now')),
+        deleted_at TEXT -- suppression logique : NULL = active, date = dans la corbeille
     );
 
 -- Produits du magasin.
