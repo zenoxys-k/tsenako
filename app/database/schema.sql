@@ -140,3 +140,15 @@ CREATE TABLE
     );
 
 CREATE INDEX IF NOT EXISTS idx_login_attempts ON login_attempts (email, ip_address, attempted_at);
+
+-- Limite des demandes de réinitialisation (enregistrées que le compte existe ou non).
+CREATE TABLE
+    IF NOT EXISTS password_reset_requests (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        email TEXT NOT NULL COLLATE NOCASE,
+        ip_address TEXT NOT NULL,
+        requested_at TEXT NOT NULL DEFAULT (datetime ('now'))
+    );
+
+CREATE INDEX IF NOT EXISTS idx_reset_requests_email ON password_reset_requests (email, requested_at);
+CREATE INDEX IF NOT EXISTS idx_reset_requests_ip ON password_reset_requests (ip_address, requested_at);

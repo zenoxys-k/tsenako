@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace app\controller;
 
 use app\repository\LoginAttemptRepository;
+use app\repository\PasswordResetRequestRepository;
 use app\repository\UserRepository;
 use app\repository\UserTokenRepository;
 use app\service\AuthService;
@@ -19,6 +20,7 @@ class AuthController extends BaseController
             new UserRepository($this->db()),
             new LoginAttemptRepository($this->db()),
             new UserTokenRepository($this->db()),
+            new PasswordResetRequestRepository($this->db()),
             (string) $this->app->get('app_url')
         );
     }
@@ -114,7 +116,7 @@ class AuthController extends BaseController
             $this->render('auth/forgot', ['title' => 'Mot de passe oublié', 'old' => ['email' => $email], 'errors' => ['email' => 'Saisissez une adresse e-mail valide.'], 'breadcrumbs' => [['Accueil', '/'], ['Connexion', '/login'], ['Mot de passe oublié', null]]], 422);
             return;
         }
-        $this->service()->requestPasswordReset((string) ($this->input()['email'] ?? ''));
+        $this->service()->requestPasswordReset($email, (string) $this->app->request()->ip);
         // Même message que l'adresse existe ou non : on ne révèle rien.
         Session::flash('info', "Si un compte existe pour cette adresse, un lien de réinitialisation vient d'être envoyé. Il est valable 1 heure.");
         $this->app->redirect('/login');
