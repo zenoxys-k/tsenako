@@ -75,6 +75,16 @@ CREATE TABLE
         created_at TEXT NOT NULL DEFAULT (datetime ('now'))
     );
 
+-- Journal : tout changement de rôle est noté par la base elle-même, d'où qu'il vienne
+-- (l'application n'a pas d'écran pour changer un rôle). L'auteur n'est alors pas connu.
+CREATE TRIGGER IF NOT EXISTS trg_users_role_audit
+AFTER UPDATE OF role ON users
+WHEN OLD.role <> NEW.role
+BEGIN
+    INSERT INTO audit_log (user_id, action, entity, entity_id, details)
+    VALUES (NULL, 'role_change', 'user', NEW.id, NEW.email || ' : ' || OLD.role || ' -> ' || NEW.role);
+END;
+
 -- Commandes / Achats
 -- (une seule table "orders" : les deux définitions ont été fusionnées,
 --  voir les explications ; "type" est celui utilisé par stock_movements)
@@ -90,6 +100,19 @@ CREATE TABLE
         created_at TEXT NOT NULL DEFAULT (datetime ('now')),
         FOREIGN KEY (user_id) REFERENCES users (id)
     );
+
+-- Historique des statuts d'une commande (old_status vide = création).
+CREATE TABLE
+    IF NOT EXISTS order_status_history (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        order_id INTEGER NOT NULL REFERENCES orders (id) ON DELETE CASCADE,
+        old_status TEXT,
+        new_status TEXT NOT NULL,
+        user_id INTEGER REFERENCES users (id) ON DELETE SET NULL,
+        changed_at TEXT NOT NULL DEFAULT (datetime ('now'))
+    );
+
+CREATE INDEX IF NOT EXISTS idx_order_status_history ON order_status_history (order_id, id);
 
 CREATE TABLE
     IF NOT EXISTS stock_movements (

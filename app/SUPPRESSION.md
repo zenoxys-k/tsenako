@@ -29,6 +29,18 @@ ils sont effacés directement, sans corbeille.
 - Annuler une commande rend le stock au produit, même s'il est dans la corbeille.
 - La référence (SKU) d'un produit et le nom d'une catégorie restent réservés tant que la ligne est dans la corbeille.
 
+## Restauration
+
+**Règle : on restaure uniquement l'élément choisi, sans cascade.** Ses données liées sont restées
+en place pendant son séjour dans la corbeille.
+
+| Élément restauré | Données liées |
+|---|---|
+| Produit | Retrouve sa catégorie, son stock, sa référence et son propriétaire. Les lignes de commande et les mouvements de stock n'ont pas bougé. |
+| Catégorie | Aucun produit à restaurer : une catégorie utilisée, même par un produit de la corbeille, ne peut pas être supprimée. |
+
+Un produit restauré ne peut donc pas pointer vers une catégorie supprimée.
+
 ## Base existante
 
 La colonne `categories.deleted_at` est ajoutée automatiquement à la première requête

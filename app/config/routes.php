@@ -69,6 +69,9 @@ $router->post('/categories/@id:[0-9]+/modifier', [ $c, 'update' ]);
 $router->get('/categories/@id:[0-9]+/supprimer', [ $c, 'deleteConfirm' ]);
 $router->post('/categories/@id:[0-9]+/supprimer', [ $c, 'delete' ]);
 
+// Journal : réservé à l'administrateur (contrôle dans le contrôleur).
+$router->get('/admin/journal', [ \app\controller\JournalController::class, 'index' ]);
+
 $router->get('/tableau-de-bord', [ \app\controller\DashboardController::class, 'index' ]);
 
 // Profil : toujours celui de l'utilisateur connecté (aucun identifiant dans l'adresse).
