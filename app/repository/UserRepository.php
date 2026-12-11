@@ -52,12 +52,36 @@ class UserRepository
         $stmt->execute([$name, $language, $notifications ? 1 : 0, $id]);
     }
 
-    /** Modifie le nom et l'e-mail ; un nouvel e-mail redevient « non confirmé ». Le rôle n'est pas dans la requête. */
-    public function updateIdentity(int $id, string $name, string $email, bool $resetVerification): void
+    public function updateName(int $id, string $name): void
     {
-        $verification = $resetVerification ? 'email_verified_at = NULL, ' : '';
-        $stmt = $this->db->prepare("UPDATE users SET name = ?, email = ?, {$verification}updated_at = datetime('now') WHERE id = ?");
-        $stmt->execute([$name, $email, $id]);
+        $stmt = $this->db->prepare("UPDATE users SET name = ?, updated_at = datetime('now') WHERE id = ?");
+        $stmt->execute([$name, $id]);
+    }
+
+    /** Mémorise la nouvelle adresse : `email` ne change pas tant qu'elle n'est pas confirmée. */
+    public function setPendingEmail(int $id, string $email): void
+    {
+        $stmt = $this->db->prepare("UPDATE users SET pending_email = ?, updated_at = datetime('now') WHERE id = ?");
+        $stmt->execute([$email, $id]);
+    }
+
+    /** Abandonne le changement d'adresse. Renvoie true s'il y en avait un. */
+    public function clearPendingEmail(int $id): bool
+    {
+        $stmt = $this->db->prepare("UPDATE users SET pending_email = NULL, updated_at = datetime('now') WHERE id = ? AND pending_email IS NOT NULL");
+        $stmt->execute([$id]);
+        return $stmt->rowCount() === 1;
+    }
+
+    /** La nouvelle adresse, confirmée, remplace l'ancienne. */
+    public function confirmPendingEmail(int $id): void
+    {
+        $stmt = $this->db->prepare(
+            "UPDATE users SET email = pending_email, pending_email = NULL, email_verified_at = datetime('now'),
+                    updated_at = datetime('now')
+             WHERE id = ? AND pending_email IS NOT NULL"
+        );
+        $stmt->execute([$id]);
     }
 
     public function updatePasswordHash(int $id, string $hash): void
