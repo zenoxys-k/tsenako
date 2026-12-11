@@ -45,7 +45,6 @@ Ces dessins sont des schémas d'écran, pas des captures d'écran ni une spécif
 | • Ramette papier — rupture               [Nouvelle commande]           |
 +-----------------------------------------------------------------------+
 ```
-
 ## Détail d'un produit
 
 ```text
