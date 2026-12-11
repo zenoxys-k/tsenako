@@ -7,6 +7,7 @@ use app\model\LoginAttempt;
 use app\model\User;
 use app\model\UserToken;
 use app\repository\LoginAttemptRepository;
+use app\repository\PasswordResetRequestRepository;
 use app\repository\UserRepository;
 use app\repository\UserTokenRepository;
 use app\utils\Mailer;
@@ -24,13 +25,15 @@ class AuthService
     private UserRepository $users;
     private LoginAttemptRepository $attempts;
     private UserTokenRepository $tokens;
+    private PasswordResetRequestRepository $resetRequests;
     private string $baseUrl;
 
-    public function __construct(UserRepository $users, LoginAttemptRepository $attempts, UserTokenRepository $tokens, string $baseUrl)
+    public function __construct(UserRepository $users, LoginAttemptRepository $attempts, UserTokenRepository $tokens, PasswordResetRequestRepository $resetRequests, string $baseUrl)
     {
         $this->users = $users;
         $this->attempts = $attempts;
         $this->tokens = $tokens;
+        $this->resetRequests = $resetRequests;
         $this->baseUrl = rtrim($baseUrl, '/');
     }
 
@@ -149,10 +152,14 @@ class AuthService
      * Demande de réinitialisation. Ne dit jamais si l'adresse existe : le contrôleur affiche
      * le même message dans tous les cas.
      */
-    public function requestPasswordReset(string $email): void
+    public function requestPasswordReset(string $email, string $ip): void
     {
         $email = User::normalizeEmail($email);
         if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            return;
+        }
+        // Limite vérifiée avant la recherche du compte, et sans message particulier : rien n'est révélé.
+        if (!$this->resetRequests->recordIfAllowed($email, $ip)) {
             return;
         }
         $user = $this->users->findByEmail($email);
