@@ -39,14 +39,39 @@ class OrderController extends BaseController
             if (is_string($query[$key]) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $query[$key])) $filters[$key] = $query[$key];
         }
         if (in_array($query['statut'], [...\app\model\Order::STATUSES, 'ca'], true)) $filters['statut'] = $query['statut'];
-        $_SESSION['orders_list'] = $filters;
-        $this->render('orders/index', ['breadcrumbs' => [[$admin ? 'Toutes les commandes' : 'Mes commandes', null]], 'title' => $admin ? 'Toutes les commandes' : 'Mes commandes', 'orders' => (new OrderRepository($this->db()))->search($admin ? null : $userId, $filters), 'isAdmin' => $admin, 'filters' => $filters]);
+        // Tri : seules les colonnes connues sont acceptées ; sinon le défaut (plus récentes d'abord).
+        $sort = [
+            'tri'  => is_string($query['tri']) && isset(OrderRepository::SORTS[$query['tri']]) ? $query['tri'] : 'id',
+            'sens' => $query['sens'] === 'asc' ? 'asc' : 'desc',
+        ];
+        // Filtres et tri sont gardés : « Retour aux commandes » les retrouve.
+        $_SESSION['orders_list'] = $filters + ($sort !== ['tri' => 'id', 'sens' => 'desc'] ? $sort : []);
+        $this->render('orders/index', [
+            'breadcrumbs' => [[$admin ? 'Toutes les commandes' : 'Mes commandes', null]],
+            'title' => $admin ? 'Toutes les commandes' : 'Mes commandes',
+            'orders' => (new OrderRepository($this->db()))->search($admin ? null : $userId, $filters, $sort),
+            'isAdmin' => $admin, 'filters' => $filters, 'sort' => $sort,
+        ]);
+    }
+
+    private function customerService(): \app\service\CustomerService
+    {
+        return new \app\service\CustomerService(new \app\repository\CustomerRepository($this->db()), new \app\repository\AuditRepository($this->db()));
+    }
+
+    private function renderCreateForm(array $errors = [], array $old = []): void
+    {
+        $this->render('orders/form', [
+            'title' => 'Nouvelle commande', 'listUrl' => $this->listUrl(), 'errors' => $errors, 'old' => $old,
+            'customers' => $this->customerService()->selectable($this->currentUser()),
+            'breadcrumbs' => [['Commandes', $this->listUrl()], ['Nouvelle commande', null]],
+        ], $errors ? 422 : 200);
     }
 
     public function createForm(): void
     {
         if ($this->userId() === null) { $this->app->redirect('/login'); return; }
-        $this->render('orders/form', ['title' => 'Nouvelle commande', 'listUrl' => $this->listUrl(), 'breadcrumbs' => [['Commandes', $this->listUrl()], ['Nouvelle commande', null]]]);
+        $this->renderCreateForm();
     }
 
     public function create(): void
@@ -54,14 +79,20 @@ class OrderController extends BaseController
         $userId = $this->userId();
         if ($userId === null) { $this->app->redirect('/login'); return; }
         if (!$this->checkCsrf()) { return; }
-        $id = $this->service()->createDraft($userId);
+        $input = $this->input();
+        try {
+            $id = $this->service()->createDraft($userId, $input, $this->customerService()->selectable($this->currentUser()));
+        } catch (ValidationException $e) {
+            $this->renderCreateForm($e->errors(), $input);
+            return;
+        }
         \app\utils\Session::flash('success', 'Brouillon créé. Ajoutez maintenant un produit.');
         $this->app->redirect('/commandes/' . $id);
     }
 
     public function managerCancel(string $id): void
     {
-        $manager = $this->requireAdmin();
+        $manager = $this->requireAdmin('Action réservée aux administrateurs : votre compte est un compte utilisateur. Vous pouvez annuler vos propres commandes depuis leur détail.');
         if ($manager === null || !$this->checkCsrf()) return;
         if ($this->service()->cancelAsManager((int) $id, (int) $manager->id)) {
             \app\utils\Session::flash('success', 'Commande annulée, stock remis à jour.');

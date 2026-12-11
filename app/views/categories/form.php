@@ -5,5 +5,5 @@
         <?php if (isset($errors['name'])) { ?><br><strong role="alert"><?= e($errors['name']) ?></strong><?php } ?></p>
     <p><label>Description <textarea name="description" maxlength="<?= \app\model\Category::DESCRIPTION_MAX ?>"><?= e($old['description'] ?? '') ?></textarea></label>
         <?php if (isset($errors['description'])) { ?><br><strong role="alert"><?= e($errors['description']) ?></strong><?php } ?></p>
-    <button>Enregistrer</button> <a href="/categories">Annuler</a>
+    <button class="btn">Enregistrer</button> <a class="btn btn-secondary" href="/categories">Annuler</a>
 </form>

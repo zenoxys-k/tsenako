@@ -1,10 +1,9 @@
 -- =====================================================================
---  DONNÉES DE DÉMONSTRATION - Tsenako
---  Compatibles avec schema.sql ; chargées par init_db.php si la base est vide.
+--  DONNÉES DE DÉMO - Tsenako
 --  Comptes de test :
 --     admin@example.com  /  Admin123!   (rôle admin)
 --     user@example.com   /  User1234!   (rôle user)
---  Les mots de passe ci-dessous sont des empreintes bcrypt, jamais du clair.
+--  Les mots de passe ci-dessous sont des empreintes bcrypt, pas du clair.
 -- =====================================================================
 
 INSERT INTO users (id, name, email, password_hash, role) VALUES
@@ -45,3 +44,8 @@ INSERT INTO products (name, sku, description, price, stock, category_id, owner_i
  ('Barre de son', 'PRD-032', 'Produit de démonstration : Barre de son.', 45000, 8, 1, 2),
  ('Écouteurs filaires', 'PRD-033', 'Produit de démonstration : Écouteurs filaires.', 25000, 15, 1, 2),
  ('Bras de micro', 'PRD-034', 'Produit de démonstration : Bras de micro.', 25000, 40, 1, 2);
+
+-- Clients de démonstration (créés par l'utilisateur démo).
+INSERT INTO customers (name, email, phone, owner_id) VALUES
+ ('Rakoto Andry', 'rakoto@example.com', '034 12 345 67', 2),
+ ('Rasoa Hery', 'rasoa@example.com', '032 98 765 43', 2);

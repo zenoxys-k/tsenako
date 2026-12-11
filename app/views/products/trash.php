@@ -5,7 +5,7 @@
     <p><?= e($p->name) ?> (<?= e($p->sku) ?>)</p>
     <?php foreach (['restaurer' => 'Restaurer'] + ($currentUser->isAdmin() ? ['purger' => 'Supprimer définitivement'] : []) as $a => $label) { ?>
         <form method="post" action="/corbeille/<?= e($p->id) ?>/<?= $a ?>" style="display:inline"<?= $a === 'purger' ? ' onsubmit="return confirm(\'Supprimer définitivement ?\')"' : '' ?>>
-            <?= \app\utils\Csrf::field() ?><button><?= $label ?></button>
+            <?= \app\utils\Csrf::field() ?><button class="btn btn-secondary"><?= $label ?></button>
         </form>
     <?php } ?>
 <?php } ?>
@@ -17,7 +17,7 @@
         <p><?= e($c->name) ?></p>
         <?php foreach (['restaurer' => 'Restaurer', 'purger' => 'Supprimer définitivement'] as $a => $label) { ?>
             <form method="post" action="/corbeille/categories/<?= e($c->id) ?>/<?= $a ?>" style="display:inline"<?= $a === 'purger' ? ' onsubmit="return confirm(\'Supprimer définitivement ?\')"' : '' ?>>
-                <?= \app\utils\Csrf::field() ?><button><?= $label ?></button>
+                <?= \app\utils\Csrf::field() ?><button class="btn btn-secondary"><?= $label ?></button>
             </form>
         <?php } ?>
     <?php } ?>

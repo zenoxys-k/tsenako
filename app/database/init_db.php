@@ -24,7 +24,7 @@ echo "Schéma appliqué (schema.sql).\n";
 
 // Mise à niveau d'une base existante : CREATE TABLE IF NOT EXISTS n'ajoute pas les nouvelles colonnes.
 if ((require __DIR__ . '/upgrade.php')($pdo)) {
-    echo "Colonne categories.deleted_at ajoutée.\n";
+    echo "Base mise à niveau (colonnes ou tables ajoutées).\n";
 }
 
 if (!in_array('--no-seed', $args, true)) {

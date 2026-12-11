@@ -6,6 +6,7 @@
 |---|---|---|
 | Produit | Logique (`deleted_at`) : propriétaire ou administrateur | Administrateur, depuis la corbeille |
 | Catégorie | Logique (`deleted_at`) : administrateur | Administrateur, depuis la corbeille |
+| Client | Suppression définitive de la fiche, avec confirmation, **seulement s'il n'a aucune commande** : propriétaire ou administrateur | Aucune autre |
 | Commande | Jamais supprimée : elle est **annulée** (statut `cancelled`), le stock revient | Aucune |
 | Utilisateur | Aucune fonction de suppression | Aucune |
 
@@ -20,7 +21,8 @@ ils sont effacés directement, sans corbeille.
 | Produit → lignes de commande | Suppression logique autorisée, **blocage** de la suppression définitive | `ProductService::purge`, clé étrangère |
 | Produit → mouvements de stock | **Cascade** à la suppression définitive | `ON DELETE CASCADE` |
 | Produit, catégorie → journal (`audit_log`) | **Conservé** après la suppression définitive | pas de clé étrangère |
-| Utilisateur → produits, commandes | **Blocage** (au niveau de la base) | clés étrangères |
+| Client → commandes | **Blocage** : pas de suppression tant qu'une commande l'utilise (les commandes ne sont jamais effacées) | `CustomerService`, clé étrangère `RESTRICT` |
+| Utilisateur → produits, commandes, clients | **Blocage** (au niveau de la base) | clés étrangères |
 
 ## Conséquences
 
@@ -31,5 +33,6 @@ ils sont effacés directement, sans corbeille.
 
 ## Base existante
 
-La colonne `categories.deleted_at` est ajoutée automatiquement à la première requête
-(`database/upgrade.php`). Les données sont conservées ; aucune commande n'est à lancer.
+La colonne `categories.deleted_at`, la table `customers` et la colonne `orders.customer_id` sont ajoutées
+automatiquement à la première requête (`database/upgrade.php`). Les commandes déjà passées gardent
+`customer_id` vide (affichées « — »). Les données sont conservées ; aucune commande n'est à lancer.

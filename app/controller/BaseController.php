@@ -61,14 +61,14 @@ abstract class BaseController
     }
 
     /** Réservé aux administrateurs : visiteur -> /login, utilisateur simple -> 403. Renvoie null si l'accès est refusé. */
-    protected function requireAdmin(): ?User
+    protected function requireAdmin(?string $message = null): ?User
     {
         $user = $this->requireUser();
         if ($user === null) {
             return null;
         }
         if (!$user->isAdmin()) {
-            $this->forbidden();
+            $this->forbidden($message);
             return null;
         }
         return $user;

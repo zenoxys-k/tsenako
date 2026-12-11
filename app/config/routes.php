@@ -69,6 +69,16 @@ $router->post('/categories/@id:[0-9]+/modifier', [ $c, 'update' ]);
 $router->get('/categories/@id:[0-9]+/supprimer', [ $c, 'deleteConfirm' ]);
 $router->post('/categories/@id:[0-9]+/supprimer', [ $c, 'delete' ]);
 
+// Clients
+$cu = \app\controller\CustomerController::class;
+$router->get('/clients', [ $cu, 'index' ]);
+$router->get('/clients/nouveau', [ $cu, 'createForm' ]);
+$router->post('/clients', [ $cu, 'create' ]);
+$router->get('/clients/@id:[0-9]+/modifier', [ $cu, 'editForm' ]);
+$router->post('/clients/@id:[0-9]+/modifier', [ $cu, 'update' ]);
+$router->get('/clients/@id:[0-9]+/supprimer', [ $cu, 'deleteConfirm' ]);
+$router->post('/clients/@id:[0-9]+/supprimer', [ $cu, 'delete' ]);
+
 $router->get('/tableau-de-bord', [ \app\controller\DashboardController::class, 'index' ]);
 
 // Profil : toujours celui de l'utilisateur connecté (aucun identifiant dans l'adresse).

@@ -12,6 +12,7 @@ class AuditEntry
     public const ACTION_PURGE = 'purge';
     public const ENTITY_PRODUCT = 'product';
     public const ENTITY_CATEGORY = 'category';
+    public const ENTITY_CUSTOMER = 'customer';
     public ?int $userId = null;
     public string $action = '';
     public string $entity = '';
