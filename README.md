@@ -1,110 +1,84 @@
-# Flight PHP Skeleton App
+# Tsenako
 
-Use this skeleton application to quickly setup and start working on a new Flight PHP application. This application uses the latest version of Flight PHP v3.
+Tsenako est une application web de gestion du catalogue et du stock d'un magasin. Elle permet de gérer des produits et des catégories, de suivre les commandes, de consulter un tableau de bord et de modifier son profil. L'application est écrite en PHP avec FlightPHP et stocke ses données dans SQLite.
 
-This skeleton is designed to be AI-friendly out of the box, with predefined instructions files for popular AI coding assistants such as GitHub Copilot, Cursor, and Windsurf. This helps streamline development and ensures your project is ready for modern, AI-assisted workflows.
+## Prérequis
 
-This skeleton application was built for Composer. You also could download a zip of this repo, downloading a zip of the [flightphp/core](https://github.com/flightphp/core) repo, and manually autoload the files by running `require('flight/autoload.php')` in your `app/config/# FlightPHP Skeleton Project Instructions
+- PHP 7.4 ou plus récent, avec les extensions PDO SQLite et `mbstring` activées.
+- Composer 2.
 
-This document provides guidelines and best practices for structuring and developing a project using the FlightPHP framework.
+## Installation et lancement
 
-## Installation
+Depuis le dossier `tsenako` :
 
-Run this command from the directory in which you want to install your new Flight PHP application. (this will require PHP 7.4 or newer)
-
-```bash
-composer create-project flightphp/skeleton cool-project-name
-```
-
-Replace `cool-project-name` with the desired directory name for your new application.
-
-After you create the project, make sure you go to the `app/config/config.php` and `app/config/services.php` and uncomment the lines related to the database you want to use before you get started.
-
-> _Tip: This skeleton includes configuration files for AI coding assistants (Copilot, Cursor, Windsurf) to help you get the most out of AI-driven development tools from the start._
-
-### Robust Setup of the Application
-
-This skeleton will come with 2 versions of a starter application. The robust version is a fully structured application meant for projects that you anticipate will be a bigger size. This is setup with object oriented programming in mind so that it is easier to unit test and scale your project with multiple developers (or make it easier on yourself).
-
-The robust version adds an `app/` directory where everything has a basic structure. This is how this skeleton is configured by default.meant
-
-### Simple Setup of the Application
-
-This is basically a single file application. The only exception to this is the config file which is still in the `app/config/` directory. This is a good starting point for smaller projects or projects that you don't anticipate will grow much.
-
-To use the simple version, you'll need to move the `index-simple.php` file to the `public/` directory and rename it to `index.php`. You can delete any other controllers, views, or config files (except the `config.php` file of course).
-
-With the simple setup, there is two very import security steps to be aware of. 
-- **DO NOT SAVE SENSITIVE CREDENTIALS TO THE `index.php` FILE**. 
-- **DO NOT COMMIT ANY TYPE OF SENSITIVE CREDENTIALS TO YOUR REPOSITORY**.
-
-This is what the config file is for. If you need to save sensitive credentials, save them to the config file and then reference them in the `index.php` file.
-
-## Running the Application
-
-### No Dependency Setup
-
-To run the application in development, you can run these commands 
-
-```bash
-cd cool-project-name
+```sh
+composer install
+cp app/config/config_sample.php app/config/config.php
+php app/database/init_db.php
 composer start
 ```
 
-After that, open `http://localhost:8000` in your browser.
+Ouvrir ensuite <http://localhost:8000>.
 
-__Note: If you run into an error similar to this `Failed to listen on localhost:8000 (reason: Address already in use)` then you'll need to change the port that the application is running on. You can do this by editing the `composer.json` file and changing the port in the `scripts.start` key.__
+`init_db.php` crée les tables manquantes et insère les données de démonstration si la base ne contient encore aucun utilisateur. Pour reconstruire la base locale et remettre les données de démonstration :
 
-### Docker Setup
-
-You can [install Docker](https://docs.docker.com/engine/install/) and use `docker-compose` to run the app with `docker`, so you can run these commands:
-```bash
-cd cool-project-name
-docker-compose up -d
-# or if a newer version of docker
-docker compose up -d
-```
-After that, open `http://localhost:8000` in your browser.
-
-### Vagrant Setup
-You can [install Vagrant](https://vagrantup.com/download) and a provider like [VirtualBox](https://www.virtualbox.org/wiki/Downloads) and use simple run the following command to bring up an environment with PHP/MariaDB already setup based on [n0nag0n/firefly](https://github.com/n0nag0n/firefly)
-
-```bash
-cd cool-project-name
-vagrant up
+```sh
+php app/database/init_db.php --fresh
 ```
 
-After that, open `http://localhost:8000` in your browser.
+Cette commande efface le fichier SQLite local avant de le recréer. Pour créer une base vide, ajouter `--no-seed` :
 
-## Project Structure
-
-This skeleton is organized for clarity and maintainability, and is also structured to be easily navigable by AI coding assistants. The following layout is recommended:
-
-```
-project-root/
-│
-├── app/                # Application-specific code
-│   ├── controllers/    # Route controllers (e.g., HomeController.php)
-│   ├── middlewares/    # Custom middleware classes/functions
-│   ├── models/         # Data models (if needed)
-│   ├── utils/          # Utility/helper functions
-│   ├── views/          # View templates (if using)
-│   └── commands/       # Custom CLI commands for Runway
-│
-├── public/             # Web root (index.php, assets, etc.)
-│
-├── config/             # Configuration files (database, app settings, routes)
-│
-├── vendor/             # Composer dependencies
-│
-├── tests/              # Unit and integration tests
-│
-├── composer.json       # Composer config
-│
-└── README.md           # Project overview
+```sh
+php app/database/init_db.php --fresh --no-seed
 ```
 
-> _Predefined instructions for AI tools are included in this skeleton, making it easier for AI assistants to understand and help you with this structure._
+Le fichier de configuration local `app/config/config.php` n'est pas versionné. Il pointe par défaut vers `app/database.sqlite`. Les clés étrangères SQLite sont activées par l'application à chaque connexion.
 
-## Do it!
-That's it! Go build something flipping sweet!
+## Comptes de démonstration
+
+Après l'initialisation standard :
+
+| Rôle | E-mail | Mot de passe |
+|---|---|---|
+| Administrateur | `admin@example.com` | `Admin123!` |
+| Utilisateur | `user@example.com` | `User1234!` |
+
+Les mots de passe ne sont pas stockés en clair : `seed.sql` contient uniquement leurs empreintes bcrypt. Ces comptes sont réservés à la démonstration locale.
+
+## Parcours disponibles
+
+- Inscription, connexion, déconnexion et limitation des tentatives de connexion.
+- Confirmation d'adresse e-mail et réinitialisation du mot de passe. Aucun serveur d'e-mail n'est configuré : les messages sont écrits dans `app/log/mails.log`.
+- Catalogue de produits avec recherche, filtres, tri et pagination ; création, modification, historique de stock et suppression logique.
+- Catégories et corbeille, avec restrictions de droits selon le rôle.
+- Commandes avec lignes, total calculé depuis les lignes et suivi de statut.
+- Tableau de bord et profil utilisateur.
+
+Un compte utilisateur gère ses produits et ses commandes ; l'administrateur dispose des opérations de gestion globale prévues par l'application. Les droits sont contrôlés côté serveur.
+
+## Base de données
+
+- `app/database/schema.sql` décrit les tables SQLite et leurs index.
+- `app/database/seed.sql` contient les comptes et produits de démonstration.
+- `app/database/init_db.php` applique le schéma et charge les données de démonstration.
+- `app/database/upgrade.php` ajoute `categories.deleted_at` aux anciennes bases qui ne possèdent pas encore cette colonne.
+
+Les montants des produits et commandes sont des nombres entiers en ariary. Les produits et les catégories utilisent une suppression logique ; les commandes sont annulées plutôt que supprimées. Les règles de liens entre données sont décrites dans [`app/SUPPRESSION.md`](app/SUPPRESSION.md).
+
+## Repères du dépôt
+
+```text
+app/controller/       Contrôleurs HTTP
+app/middleware/       Contrôles d'accès
+app/model/            Modèles du domaine
+app/repository/       Requêtes SQLite
+app/service/          Règles métier
+app/views/            Pages PHP
+app/database/         Schéma, données de démo et initialisation
+public/assets/        CSS, polices et ressources publiques
+maquettes/            Maquettes textuelles et charte graphique
+```
+
+## Maquettes et charte
+
+Les schémas en caractères et les choix graphiques sont dans [`maquettes/`](maquettes/README.md). Ce sont des maquettes fonctionnelles de référence, pas des captures d'écran.

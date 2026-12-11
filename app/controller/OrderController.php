@@ -39,8 +39,19 @@ class OrderController extends BaseController
             if (is_string($query[$key]) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $query[$key])) $filters[$key] = $query[$key];
         }
         if (in_array($query['statut'], [...\app\model\Order::STATUSES, 'ca'], true)) $filters['statut'] = $query['statut'];
-        $_SESSION['orders_list'] = $filters;
-        $this->render('orders/index', ['breadcrumbs' => [[$admin ? 'Toutes les commandes' : 'Mes commandes', null]], 'title' => $admin ? 'Toutes les commandes' : 'Mes commandes', 'orders' => (new OrderRepository($this->db()))->search($admin ? null : $userId, $filters), 'isAdmin' => $admin, 'filters' => $filters]);
+        // Tri : seules les colonnes connues sont acceptées ; sinon le défaut (plus récentes d'abord).
+        $sort = [
+            'tri'  => is_string($query['tri']) && isset(OrderRepository::SORTS[$query['tri']]) ? $query['tri'] : 'id',
+            'sens' => $query['sens'] === 'asc' ? 'asc' : 'desc',
+        ];
+        // Filtres et tri sont gardés : « Retour aux commandes » les retrouve.
+        $_SESSION['orders_list'] = $filters + ($sort !== ['tri' => 'id', 'sens' => 'desc'] ? $sort : []);
+        $this->render('orders/index', [
+            'breadcrumbs' => [[$admin ? 'Toutes les commandes' : 'Mes commandes', null]],
+            'title' => $admin ? 'Toutes les commandes' : 'Mes commandes',
+            'orders' => (new OrderRepository($this->db()))->search($admin ? null : $userId, $filters, $sort),
+            'isAdmin' => $admin, 'filters' => $filters, 'sort' => $sort,
+        ]);
     }
 
     public function createForm(): void
@@ -61,7 +72,7 @@ class OrderController extends BaseController
 
     public function managerCancel(string $id): void
     {
-        $manager = $this->requireAdmin();
+        $manager = $this->requireAdmin('Action réservée aux gestionnaires (administrateurs) : votre compte est un compte utilisateur. Vous pouvez annuler vos propres commandes depuis leur détail.');
         if ($manager === null || !$this->checkCsrf()) return;
         if ($this->service()->cancelAsManager((int) $id, (int) $manager->id)) {
             \app\utils\Session::flash('success', 'Commande annulée, stock remis à jour.');

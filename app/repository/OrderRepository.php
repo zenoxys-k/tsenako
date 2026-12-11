@@ -129,11 +129,26 @@ class OrderRepository
         return [implode(' AND ', $where), $params];
     }
 
-    /** @return Order[] */
-    public function search(?int $userId, array $filters): array
+    /** Colonnes triables : clé de l'adresse => expression SQL (liste blanche, jamais la saisie brute). */
+    public const SORTS = [
+        'id' => 'o.id',
+        'client' => 'u.name COLLATE NOCASE',
+        'date' => 'o.created_at',
+        'statut' => 'o.status',
+        'total' => 'o.total',
+    ];
+
+    /**
+     * Le tri porte sur TOUTE la liste filtrée.
+     * @param array{tri?:string,sens?:string} $sort
+     * @return Order[]
+     */
+    public function search(?int $userId, array $filters, array $sort = []): array
     {
         [$where, $params] = $this->where($userId, $filters);
-        $stmt = $this->db->prepare("SELECT o.*, u.name AS customer_name FROM orders o JOIN users u ON u.id = o.user_id WHERE $where ORDER BY o.id DESC");
+        $column = self::SORTS[$sort['tri'] ?? 'id'] ?? self::SORTS['id'];
+        $direction = ($sort['sens'] ?? 'desc') === 'asc' ? 'ASC' : 'DESC';
+        $stmt = $this->db->prepare("SELECT o.*, u.name AS customer_name FROM orders o JOIN users u ON u.id = o.user_id WHERE $where ORDER BY $column $direction, o.id DESC");
         $stmt->execute($params);
         return array_map(static function (array $row): Order {
             $order = Order::fromRow($row);
