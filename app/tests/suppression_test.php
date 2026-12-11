@@ -9,6 +9,8 @@ require __DIR__ . '/bootstrap.php';
 
 $db->exec('PRAGMA foreign_keys = ON');
 $db->exec("INSERT INTO users (id, name, email, password_hash, role) VALUES (1, 'Admin', 'admin@example.com', 'x', 'admin'), (2, 'Utilisateur', 'user@example.com', 'x', 'user')");
+// Comptes à l'adresse confirmée : sans cela, toute écriture est refusée.
+$db->exec("UPDATE users SET email_verified_at = datetime('now')");
 $db->exec("INSERT INTO categories (id, name) VALUES (1, 'Pleine'), (2, 'Libre')");
 $db->exec("INSERT INTO products (id, name, sku, price, stock, category_id, owner_id) VALUES (1, 'Zèbre', 'Z-1', 100, 5, 1, 2), (2, 'Commandé', 'C-1', 100, 5, 1, 2)");
 $db->exec("INSERT INTO orders (id, user_id) VALUES (1, 2)");

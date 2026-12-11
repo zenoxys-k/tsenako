@@ -64,7 +64,7 @@ class OrderController extends BaseController
     {
         $userId = $this->userId();
         if ($userId === null) { $this->app->redirect('/login'); return; }
-        if (!$this->checkCsrf()) { return; }
+        if (!$this->checkCsrf() || !$this->checkVerified()) { return; }
         $id = $this->service()->createDraft($userId);
         \app\utils\Session::flash('success', 'Brouillon créé. Ajoutez maintenant un produit.');
         $this->app->redirect('/commandes/' . $id);
@@ -73,7 +73,7 @@ class OrderController extends BaseController
     public function managerCancel(string $id): void
     {
         $manager = $this->requireAdmin('Action réservée aux gestionnaires (administrateurs) : votre compte est un compte utilisateur. Vous pouvez annuler vos propres commandes depuis leur détail.');
-        if ($manager === null || !$this->checkCsrf()) return;
+        if ($manager === null || !$this->checkCsrf() || !$this->checkVerified()) return;
         if ($this->service()->cancelAsManager((int) $id, (int) $manager->id)) {
             \app\utils\Session::flash('success', 'Commande annulée, stock remis à jour.');
         } else {
@@ -106,7 +106,7 @@ class OrderController extends BaseController
     {
         $userId = $this->userId();
         if ($userId === null) { $this->app->redirect('/login'); return; }
-        if (!$this->checkCsrf()) return;
+        if (!$this->checkCsrf() || !$this->checkVerified()) return;
         try {
             $this->service()->addLine((int) $id, $userId, $this->input());
             \app\utils\Session::flash('success', 'Ligne ajoutée à la commande.');
@@ -123,7 +123,7 @@ class OrderController extends BaseController
     {
         $userId = $this->userId();
         if ($userId === null) { $this->app->redirect('/login'); return; }
-        if (!$this->checkCsrf()) { return; }
+        if (!$this->checkCsrf() || !$this->checkVerified()) { return; }
         try {
             $status = (string) ($this->input()['status'] ?? '');
             $this->service()->changeStatus((int) $id, $userId, $status);

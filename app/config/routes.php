@@ -74,6 +74,7 @@ $router->get('/tableau-de-bord', [ \app\controller\DashboardController::class, '
 // Profil : toujours celui de l'utilisateur connecté (aucun identifiant dans l'adresse).
 $router->get('/profil', [ \app\controller\ProfileController::class, 'show' ]);
 $router->post('/profil', [ \app\controller\ProfileController::class, 'updateInfo' ]);
+$router->post('/profil/email/annuler', [ \app\controller\ProfileController::class, 'cancelEmailChange' ]);
 $router->post('/profil/mot-de-passe', [ \app\controller\ProfileController::class, 'updatePassword' ]);
 
 // Commandes personnelles (accès réservé aux utilisateurs connectés).

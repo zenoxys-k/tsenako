@@ -37,7 +37,7 @@ class CategoryController extends BaseController
     public function create(): void
     {
         $user = $this->requireAdmin();
-        if (!$user || !$this->checkCsrf()) {
+        if (!$user || !$this->checkCsrf() || !$this->checkVerified()) {
             return;
         }
         $input = $this->input();
@@ -70,7 +70,7 @@ class CategoryController extends BaseController
     public function update(string $id): void
     {
         $user = $this->requireAdmin();
-        if (!$user || !$this->checkCsrf()) {
+        if (!$user || !$this->checkCsrf() || !$this->checkVerified()) {
             return;
         }
         $input = $this->input();
@@ -104,7 +104,7 @@ class CategoryController extends BaseController
     public function delete(string $id): void
     {
         $user = $this->requireAdmin();
-        if (!$user || !$this->checkCsrf()) {
+        if (!$user || !$this->checkCsrf() || !$this->checkVerified()) {
             return;
         }
         try {

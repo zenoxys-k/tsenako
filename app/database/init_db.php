@@ -23,8 +23,8 @@ $pdo->exec(file_get_contents(__DIR__ . '/schema.sql'));
 echo "Schéma appliqué (schema.sql).\n";
 
 // Mise à niveau d'une base existante : CREATE TABLE IF NOT EXISTS n'ajoute pas les nouvelles colonnes.
-if ((require __DIR__ . '/upgrade.php')($pdo)) {
-    echo "Colonne categories.deleted_at ajoutée.\n";
+foreach ((require __DIR__ . '/upgrade.php')($pdo) as $column) {
+    echo "Colonne $column ajoutée.\n";
 }
 
 if (!in_array('--no-seed', $args, true)) {

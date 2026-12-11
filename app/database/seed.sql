@@ -10,6 +10,9 @@ INSERT INTO users (id, name, email, password_hash, role) VALUES
  (1, 'Administrateur', 'admin@example.com', '$2y$10$eWl8VjJzq33azTEXXsJEVetzFk23CJkzFM1SNe5Q4UcAPG99rnZc2', 'admin'),
  (2, 'Utilisateur Démo', 'user@example.com', '$2y$10$ANn1aIgUPweBMa7G3PX2jOVLTPH/upuO6FVpU6GYv3NgFfUCXxc5C', 'user');
 
+-- Comptes de démo déjà confirmés (leurs adresses ne peuvent pas recevoir de lien).
+UPDATE users SET email_verified_at = datetime('now') WHERE id IN (1, 2);
+
 INSERT INTO categories (id, name) VALUES (1, 'Général');
 
 INSERT INTO products (name, sku, description, price, stock, category_id, owner_id) VALUES

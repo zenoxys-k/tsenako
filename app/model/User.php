@@ -24,6 +24,7 @@ class User
     public string $passwordHash = '';
     public string $role = self::ROLE_USER;
     public ?string $emailVerifiedAt = null;
+    public ?string $pendingEmail = null;
     public string $language = 'fr';
     public bool $notificationsEnabled = true;
     public ?string $createdAt = null;
@@ -38,6 +39,7 @@ class User
         $u->passwordHash = (string) ($row['password_hash'] ?? '');
         $u->role = (string) ($row['role'] ?? self::ROLE_USER);
         $u->emailVerifiedAt = $row['email_verified_at'] ?? null;
+        $u->pendingEmail = $row['pending_email'] ?? null;
         $u->language = (string) ($row['language'] ?? 'fr');
         $u->notificationsEnabled = (bool) ($row['notifications'] ?? 1);
         $u->createdAt = $row['created_at'] ?? null;
