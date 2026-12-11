@@ -91,6 +91,19 @@ CREATE TABLE
         FOREIGN KEY (user_id) REFERENCES users (id)
     );
 
+-- Historique des statuts d'une commande (old_status vide = création).
+CREATE TABLE
+    IF NOT EXISTS order_status_history (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        order_id INTEGER NOT NULL REFERENCES orders (id) ON DELETE CASCADE,
+        old_status TEXT,
+        new_status TEXT NOT NULL,
+        user_id INTEGER REFERENCES users (id) ON DELETE SET NULL,
+        changed_at TEXT NOT NULL DEFAULT (datetime ('now'))
+    );
+
+CREATE INDEX IF NOT EXISTS idx_order_status_history ON order_status_history (order_id, id);
+
 CREATE TABLE
     IF NOT EXISTS stock_movements (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
