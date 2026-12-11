@@ -31,7 +31,7 @@ $link = static function (string $url, string $label, string $class = '') use ($p
         $link('/tableau-de-bord', 'Tableau de bord');
         $link('/commandes', 'Commandes');
         $link('/produits', 'Produits');
-        if ($currentUser->isAdmin()) { $link('/categories', 'Catégories'); }
+        if ($currentUser->isAdmin()) { $link('/categories', 'Catégories'); $link('/admin/journal', 'Journal'); }
         ?>
     </nav>
     <div class="sidebar-foot">

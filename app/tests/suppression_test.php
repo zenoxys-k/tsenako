@@ -60,6 +60,26 @@ request('POST', '/produits/2/supprimer');
 request('POST', '/corbeille/2/purger');
 check('produit commandé : purge bloquée', $row('products', 2) !== false);
 
+// --- Journal et données liées lors d'une restauration ---
+$db->exec("INSERT INTO categories (id, name) VALUES (3, 'Restauration')");
+$db->exec("INSERT INTO products (id, name, sku, price, stock, category_id, owner_id) VALUES (3, 'Retour', 'R-1', 100, 7, 3, 2)");
+$db->exec("INSERT INTO orderLine (order_id, product_id, quantity, unit_price) VALUES (1, 3, 1, 100)");
+$logged = static fn (string $action, string $entity, int $id): bool => (bool) $db->query(
+    "SELECT 1 FROM audit_log WHERE action = '$action' AND entity = '$entity' AND entity_id = $id AND user_id = 1")->fetchColumn();
+
+request('POST', '/produits/3/supprimer');
+request('POST', '/categories/3/supprimer');
+check('catégorie bloquée même si son seul produit est dans la corbeille', $row('categories', 3)['deleted_at'] === null);
+$_SESSION['user_id'] = 1;
+request('POST', '/corbeille/3/restaurer');
+$p = $row('products', 3);
+check('produit restauré avec sa catégorie, son stock et sa référence', $p['deleted_at'] === null && (int) $p['category_id'] === 3 && (int) $p['stock'] === 7 && $p['sku'] === 'R-1');
+check('lignes de commande conservées', (int) $db->query('SELECT COUNT(*) FROM orderLine WHERE product_id = 3')->fetchColumn() === 1);
+check('journal : restauration de produit', $logged('restore', 'product', 3));
+check('journal : restauration de catégorie', $logged('restore', 'category', 2));
+check('journal : suppression définitive de produit', $logged('purge', 'product', 1));
+check('journal : suppression définitive de catégorie', $logged('purge', 'category', 2));
+
 echo $failures === 0 ? "Tous les tests passent.\n" : "$failures échec(s).\n";
 ob_end_flush();
 exit($failures === 0 ? 0 : 1);

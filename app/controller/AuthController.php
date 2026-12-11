@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace app\controller;
 
+use app\repository\AuditRepository;
 use app\repository\LoginAttemptRepository;
 use app\repository\PasswordResetRequestRepository;
 use app\repository\UserRepository;
@@ -21,6 +22,7 @@ class AuthController extends BaseController
             new LoginAttemptRepository($this->db()),
             new UserTokenRepository($this->db()),
             new PasswordResetRequestRepository($this->db()),
+            new AuditRepository($this->db()),
             (string) $this->app->get('app_url')
         );
     }

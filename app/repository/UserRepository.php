@@ -32,6 +32,13 @@ class UserRepository
         return $row ? User::fromRow($row) : null;
     }
 
+    /** @return array<int,string> identifiant => « nom (e-mail) » */
+    public function labels(): array
+    {
+        $rows = $this->db->query('SELECT id, name, email FROM users ORDER BY name, id')->fetchAll(PDO::FETCH_ASSOC);
+        return array_column(array_map(static fn ($r) => [(int) $r['id'], $r['name'] . ' (' . $r['email'] . ')'], $rows), 1, 0);
+    }
+
     public function count(): int
     {
         return (int) $this->db->query('SELECT COUNT(*) FROM users')->fetchColumn();

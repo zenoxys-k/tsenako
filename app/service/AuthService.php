@@ -3,9 +3,11 @@ declare(strict_types=1);
 
 namespace app\service;
 
+use app\model\AuditEntry;
 use app\model\LoginAttempt;
 use app\model\User;
 use app\model\UserToken;
+use app\repository\AuditRepository;
 use app\repository\LoginAttemptRepository;
 use app\repository\PasswordResetRequestRepository;
 use app\repository\UserRepository;
@@ -26,14 +28,16 @@ class AuthService
     private LoginAttemptRepository $attempts;
     private UserTokenRepository $tokens;
     private PasswordResetRequestRepository $resetRequests;
+    private AuditRepository $audit;
     private string $baseUrl;
 
-    public function __construct(UserRepository $users, LoginAttemptRepository $attempts, UserTokenRepository $tokens, PasswordResetRequestRepository $resetRequests, string $baseUrl)
+    public function __construct(UserRepository $users, LoginAttemptRepository $attempts, UserTokenRepository $tokens, PasswordResetRequestRepository $resetRequests, AuditRepository $audit, string $baseUrl)
     {
         $this->users = $users;
         $this->attempts = $attempts;
         $this->tokens = $tokens;
         $this->resetRequests = $resetRequests;
+        $this->audit = $audit;
         $this->baseUrl = rtrim($baseUrl, '/');
     }
 
@@ -100,6 +104,12 @@ class AuthService
 
         if (!password_verify($password, $hash) || $user === null) {
             $this->attempts->recordFailure($email, $ip);
+            // Jamais le mot de passe. Une saisie qui n'est pas une adresse n'est pas recopiée :
+            // on tape parfois son mot de passe dans le champ e-mail.
+            $shown = filter_var($email, FILTER_VALIDATE_EMAIL) !== false && strlen($email) <= 190 ? $email : '(adresse invalide)';
+            $this->audit->add(AuditEntry::make(
+                null, AuditEntry::ACTION_LOGIN_FAILED, AuditEntry::ENTITY_USER, (int) ($user?->id ?? 0), "$shown, IP $ip"
+            ));
             throw new ValidationException(['form' => self::BAD_CREDENTIALS]);
         }
 

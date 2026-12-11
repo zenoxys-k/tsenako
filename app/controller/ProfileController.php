@@ -40,7 +40,7 @@ class ProfileController extends BaseController
 
         if ($emailChanged) {
             $users = new UserRepository($this->db());
-            $auth = new AuthService($users, new LoginAttemptRepository($this->db()), new UserTokenRepository($this->db()), new \app\repository\PasswordResetRequestRepository($this->db()), (string) $this->app->get('app_url'));
+            $auth = new AuthService($users, new LoginAttemptRepository($this->db()), new UserTokenRepository($this->db()), new \app\repository\PasswordResetRequestRepository($this->db()), new \app\repository\AuditRepository($this->db()), (string) $this->app->get('app_url'));
             $auth->sendVerification($users->findById((int) $user->id));
             Session::flash('success', 'Profil mis à jour. Un lien a été envoyé à la nouvelle adresse : l’ancienne reste active jusqu’à sa confirmation.');
         } else {
