@@ -148,7 +148,21 @@ class OrderRepository
             $where[] = 'o.status IN (' . implode(',', array_fill(0, count($statuses), '?')) . ')';
             array_push($params, ...$statuses);
         }
+        if (!empty($filters['retard'])) {
+            // « en retard » : validée (donc ni brouillon, ni livrée, ni annulée) et créée il y a plus de N jours.
+            $where[] = "o.status = 'validated' AND o.created_at < datetime('now', ?)";
+            $params[] = '-' . Order::LATE_AFTER_DAYS . ' days';
+        }
         return [implode(' AND ', $where), $params];
+    }
+
+    /** Nombre de commandes d'un filtre, compté par la base (COUNT) : mêmes conditions que la liste. */
+    public function count(?int $userId, array $filters): int
+    {
+        [$where, $params] = $this->where($userId, $filters);
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM orders o WHERE $where");
+        $stmt->execute($params);
+        return (int) $stmt->fetchColumn();
     }
 
     /** Colonnes triables : clé de l'adresse => expression SQL (liste blanche, jamais la saisie brute). */
