@@ -10,6 +10,20 @@
     <li>Commandes en attente de livraison (toutes dates) : <a href="<?= e($pendingUrl) ?>"><strong><?= $pendingCount ?></strong></a></li>
 </ul>
 
+<h2>Alertes</h2>
+<ul class="alerts">
+    <?php if ($lowStockCount > 0) { ?>
+        <li class="alert alert-warn"><span aria-hidden="true">⚠</span> <strong>Stock bas :</strong> <a href="<?= e($lowStockUrl) ?>"><?= $lowStockCount ?> produit(s)</a> à ou sous leur seuil d’alerte (rupture comprise).</li>
+    <?php } else { ?>
+        <li class="alert alert-ok"><span aria-hidden="true">✔</span> <strong>Stock bas :</strong> aucun produit à ou sous son seuil d’alerte.</li>
+    <?php } ?>
+    <?php if ($lateCount > 0) { ?>
+        <li class="alert alert-warn"><span aria-hidden="true">⚠</span> <strong>Commandes en retard :</strong> <a href="<?= e($lateUrl) ?>"><?= $lateCount ?> commande(s)</a> validée(s) et non livrée(s) depuis plus de <?= $lateDays ?> jours.</li>
+    <?php } else { ?>
+        <li class="alert alert-ok"><span aria-hidden="true">✔</span> <strong>Commandes en retard :</strong> aucune commande validée en attente depuis plus de <?= $lateDays ?> jours.</li>
+    <?php } ?>
+</ul>
+
 <h2>Chiffre d’affaires par jour</h2>
 <?php $max = max($series); if ($max === 0) { ?>
     <p class="empty">Aucune vente sur cette période. Choisissez une période plus longue ou <a href="/commandes/nouvelle">passez une commande</a>.</p>
@@ -28,4 +42,4 @@
         </tbody></table>
     </details>
 <?php } ?>
-<p class="source">Source : table des commandes, à la date de création (UTC). Chiffre d’affaires = commandes validées et livrées. Calculé le <?= e(date('d/m/Y H:i')) ?> UTC.</p>
+<p class="source">Source : table des commandes, à la date de création (UTC). Chiffre d’affaires = commandes validées et livrées. Alertes : stock bas = stock ≤ seuil de chaque produit ; en retard = validée depuis plus de <?= $lateDays ?> jours, non livrée. Calculé le <?= e(date('d/m/Y H:i')) ?> UTC.</p>

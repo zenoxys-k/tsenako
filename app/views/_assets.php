@@ -33,6 +33,10 @@
 .period a { padding: .25rem .75rem; border: 1px solid currentColor; border-radius: 2rem; text-decoration: none; }
 .period a[aria-current="true"] { font-weight: 700; text-decoration: underline; }
 .source { font-size: .8125rem; opacity: .8; }
+/* Alertes : l'icône et le mot « Stock bas » / « Commandes en retard » portent le sens ; la bordure n'est qu'un renfort. */
+.alerts { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; gap: .5rem; }
+.alert { padding: .5rem .75rem; border: 1px solid currentColor; border-left-width: .375rem; border-radius: .25rem; }
+.alert-ok { opacity: .85; }
 .btn[disabled], button[disabled] { opacity: .6; cursor: progress; }
 [hidden] { display: none !important; }
 /* Le sens d'un message est dit par une icône et un mot, pas seulement par la couleur. */

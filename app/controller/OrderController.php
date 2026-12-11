@@ -39,6 +39,8 @@ class OrderController extends BaseController
             if (is_string($query[$key]) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $query[$key])) $filters[$key] = $query[$key];
         }
         if (in_array($query['statut'], [...\app\model\Order::STATUSES, 'ca'], true)) $filters['statut'] = $query['statut'];
+        // Filtre « en retard » : lien des alertes du tableau de bord.
+        if ($query['retard'] === '1') $filters['retard'] = '1';
         // Tri : seules les colonnes connues sont acceptées ; sinon le défaut (plus récentes d'abord).
         $sort = [
             'tri'  => is_string($query['tri']) && isset(OrderRepository::SORTS[$query['tri']]) ? $query['tri'] : 'id',
