@@ -51,7 +51,7 @@ $link = static function (string $url, string $label, string $class = '') use ($p
     <?php foreach ($flashes as $flash) { ?><p class="flash flash-<?= e($flash['type']) ?>" role="status"><?= e($flash['message']) ?></p><?php } ?>
     <?php if ($currentUser && !$currentUser->isEmailVerified()) { ?>
         <form class="notice" method="post" action="/verification/renvoyer">
-            <?= \app\utils\Csrf::field() ?>Adresse e-mail non confirmée. <button type="submit" class="btn btn-secondary">Renvoyer le lien</button>
+            <?= \app\utils\Csrf::field() ?>Adresse e-mail non confirmée : consultation seule. <button type="submit" class="btn btn-secondary">Renvoyer le lien</button>
         </form>
     <?php } ?>
     <?= $content ?>

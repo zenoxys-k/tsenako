@@ -185,7 +185,7 @@ class AuthController extends BaseController
         if (!$user || !$this->checkCsrf()) {
             return;
         }
-        if ($user->isEmailVerified()) {
+        if ($user->isEmailVerified() && $user->pendingEmail === null) {
             Session::flash('info', 'Votre adresse est déjà confirmée.');
         } else {
             $this->service()->sendVerification($user);

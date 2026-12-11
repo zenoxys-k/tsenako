@@ -129,6 +129,20 @@ abstract class BaseController
         return false;
     }
 
+    /**
+     * Tant que l'adresse e-mail n'est pas confirmée, on peut consulter mais pas modifier les données du magasin.
+     * À appeler dans toute action d'écriture (hors profil et vérification).
+     */
+    protected function checkVerified(): bool
+    {
+        if ($this->currentUser()?->isEmailVerified()) {
+            return true;
+        }
+        Session::flash('error', 'Rien n’a été enregistré : confirmez d’abord votre adresse e-mail. Vous pouvez renvoyer le lien ci-dessous.');
+        $this->app->redirect('/profil');
+        return false;
+    }
+
     /** Vérifie le jeton CSRF d'un formulaire POST ; sinon affiche 403 et renvoie false. */
     protected function checkCsrf(): bool
     {

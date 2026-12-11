@@ -18,6 +18,7 @@ CREATE TABLE
         notifications_enabled INTEGER NOT NULL DEFAULT 0,
         created_at TEXT NOT NULL DEFAULT (datetime ('now')),
         email_verified_at TEXT,
+        pending_email TEXT, -- nouvelle adresse en attente de confirmation
         language TEXT NOT NULL DEFAULT 'fr',
         notifications INTEGER NOT NULL DEFAULT 1,
         updated_at TEXT

@@ -79,7 +79,7 @@ class ProductController extends BaseController
     public function create(): void
     {
         $user = $this->requireUser();
-        if (!$user || !$this->checkCsrf()) {
+        if (!$user || !$this->checkCsrf() || !$this->checkVerified()) {
             return;
         }
         $input = $this->input();
@@ -119,7 +119,7 @@ class ProductController extends BaseController
     public function update(string $id): void
     {
         $user = $this->requireUser();
-        if (!$user || !$this->checkCsrf()) {
+        if (!$user || !$this->checkCsrf() || !$this->checkVerified()) {
             return;
         }
         $input = $this->input();
@@ -164,7 +164,7 @@ class ProductController extends BaseController
     public function delete(string $id): void
     {
         $user = $this->requireUser();
-        if (!$user || !$this->checkCsrf()) {
+        if (!$user || !$this->checkCsrf() || !$this->checkVerified()) {
             return;
         }
         try {

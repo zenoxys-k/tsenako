@@ -19,6 +19,8 @@ $val = static fn (string $sql) => $db->query($sql)->fetchColumn();
 $_SESSION = [];
 check('inscription', $redirect(request('POST', '/register', ['name' => 'Alice', 'email' => 'alice@example.com', 'password' => 'Motdepasse1', 'password_confirm' => 'Motdepasse1', 'role' => 'admin'])[0]));
 check('rôle imposé : user', $val("SELECT role FROM users WHERE email = 'alice@example.com'") === 'user');
+// Comptes à l'adresse confirmée : sans cela, toute écriture est refusée.
+$db->exec("UPDATE users SET email_verified_at = datetime('now')");
 check('connexion', $redirect(request('POST', '/login', ['email' => 'alice@example.com', 'password' => 'Motdepasse1'])[0]) && !empty($_SESSION['user_id']));
 $alice = (int) $_SESSION['user_id'];
 

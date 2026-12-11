@@ -12,6 +12,15 @@
 <p>Rôle : <?= e($user->roleLabel()) ?></p>
 
 <h2>Informations personnelles</h2>
+<?php if ($user->pendingEmail !== null) { ?>
+    <p class="notice">En attente de confirmation : <?= e($user->pendingEmail) ?>. Votre adresse actuelle reste active.</p>
+    <form method="post" action="/verification/renvoyer" class="inline">
+        <?= \app\utils\Csrf::field() ?><button type="submit" class="btn btn-secondary">Renvoyer le lien</button>
+    </form>
+    <form method="post" action="/profil/email/annuler" class="inline">
+        <?= \app\utils\Csrf::field() ?><button type="submit" class="btn btn-secondary">Annuler le changement</button>
+    </form>
+<?php } ?>
 <form class="form-panel" method="post" action="/profil" novalidate data-loading="Enregistrement…">
     <?= \app\utils\Csrf::field() ?>
 

@@ -64,7 +64,7 @@ check('e-mail déjà utilisé refusé', user()['email'] === 'user@example.com');
 $db->exec("UPDATE users SET email_verified_at = datetime('now') WHERE id = 2");
 $db->exec("INSERT INTO user_tokens (user_id, type, token_hash, expires_at) VALUES (2, 'password_reset', 'ancien', '2999-01-01')");
 request('POST', '/profil', ['name' => 'Nouveau Nom', 'email' => 'nouveau@example.com', 'password' => 'User1234!']);
-check('e-mail modifié et à reconfirmer', user()['email'] === 'nouveau@example.com' && user()['email_verified_at'] === null);
+check('e-mail inchangé tant que le nouveau n\'est pas confirmé', user()['email'] === 'user@example.com' && user()['pending_email'] === 'nouveau@example.com' && user()['email_verified_at'] !== null);
 check('ancien lien de réinitialisation supprimé', (int) $db->query("SELECT COUNT(*) FROM user_tokens WHERE token_hash = 'ancien'")->fetchColumn() === 0);
 
 // --- Mot de passe ---

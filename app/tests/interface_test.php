@@ -8,6 +8,8 @@ declare(strict_types=1);
 require __DIR__ . '/bootstrap.php';
 
 $db->exec("INSERT INTO users (id, name, email, password_hash, role) VALUES (1, 'Admin', 'admin@example.com', 'x', 'admin')");
+// Comptes à l'adresse confirmée : sans cela, toute écriture est refusée.
+$db->exec("UPDATE users SET email_verified_at = datetime('now')");
 $_SESSION['user_id'] = 1;
 
 $crumbs = static fn (string $html) => str_contains($html, 'class="breadcrumb"');

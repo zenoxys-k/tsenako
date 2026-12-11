@@ -35,7 +35,7 @@ class TrashController extends BaseController
     private function actOnCategory(string $method, int $id, string $message): void
     {
         $user = $this->requireAdmin();
-        if (!$user || !$this->checkCsrf()) {
+        if (!$user || !$this->checkCsrf() || !$this->checkVerified()) {
             return;
         }
         try {
@@ -57,7 +57,7 @@ class TrashController extends BaseController
     private function act(string $method, int $id, string $message): void
     {
         $user = $this->requireUser();
-        if (!$user || !$this->checkCsrf()) {
+        if (!$user || !$this->checkCsrf() || !$this->checkVerified()) {
             return;
         }
         try {
