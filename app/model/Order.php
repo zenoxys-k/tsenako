@@ -12,6 +12,9 @@ class Order
     public const STATUS_CANCELLED = 'cancelled';
     public const STATUSES = [self::STATUS_DRAFT, self::STATUS_VALIDATED, self::STATUS_DELIVERED, self::STATUS_CANCELLED];
 
+    /** Une commande validée, pas encore livrée, est « en retard » après ce nombre de jours (depuis sa création). */
+    public const LATE_AFTER_DAYS = 3;
+
     public ?int $id = null;
     public int $userId = 0;
     public int $total = 0;
