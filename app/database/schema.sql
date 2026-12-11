@@ -74,21 +74,6 @@ CREATE TABLE
         created_at TEXT NOT NULL DEFAULT (datetime ('now'))
     );
 
--- Clients : les personnes pour lesquelles on passe des commandes.
--- owner_id : l'utilisateur qui a créé la fiche (il la gère ; un administrateur gère toutes les fiches).
--- RESTRICT : un utilisateur ne peut pas être supprimé tant qu'il possède des clients.
-CREATE TABLE
-    IF NOT EXISTS customers (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        email TEXT COLLATE NOCASE, -- facultatif, mais unique s'il est renseigné
-        phone TEXT,
-        owner_id INTEGER NOT NULL REFERENCES users (id) ON DELETE RESTRICT,
-        created_at TEXT NOT NULL DEFAULT (datetime ('now'))
-    );
-
-CREATE UNIQUE INDEX IF NOT EXISTS idx_customers_email ON customers (email) WHERE email IS NOT NULL;
-
 -- Commandes / Achats
 -- (une seule table "orders" : les deux définitions ont été fusionnées,
 --  voir les explications ; "type" est celui utilisé par stock_movements)
@@ -97,9 +82,6 @@ CREATE TABLE
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         type TEXT,
         user_id INTEGER NOT NULL,
-        -- RESTRICT : un client qui a des commandes ne peut pas être supprimé.
-        -- NULL seulement pour les commandes créées avant l'arrivée des clients.
-        customer_id INTEGER REFERENCES customers (id) ON DELETE RESTRICT,
         total INTEGER NOT NULL DEFAULT 0 CHECK (total >= 0),
         status TEXT NOT NULL DEFAULT 'draft' CHECK (
             status IN ('draft', 'validated', 'delivered', 'cancelled')

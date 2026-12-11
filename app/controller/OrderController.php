@@ -54,24 +54,10 @@ class OrderController extends BaseController
         ]);
     }
 
-    private function customerService(): \app\service\CustomerService
-    {
-        return new \app\service\CustomerService(new \app\repository\CustomerRepository($this->db()), new \app\repository\AuditRepository($this->db()));
-    }
-
-    private function renderCreateForm(array $errors = [], array $old = []): void
-    {
-        $this->render('orders/form', [
-            'title' => 'Nouvelle commande', 'listUrl' => $this->listUrl(), 'errors' => $errors, 'old' => $old,
-            'customers' => $this->customerService()->selectable($this->currentUser()),
-            'breadcrumbs' => [['Commandes', $this->listUrl()], ['Nouvelle commande', null]],
-        ], $errors ? 422 : 200);
-    }
-
     public function createForm(): void
     {
         if ($this->userId() === null) { $this->app->redirect('/login'); return; }
-        $this->renderCreateForm();
+        $this->render('orders/form', ['title' => 'Nouvelle commande', 'listUrl' => $this->listUrl(), 'breadcrumbs' => [['Commandes', $this->listUrl()], ['Nouvelle commande', null]]]);
     }
 
     public function create(): void
@@ -79,20 +65,14 @@ class OrderController extends BaseController
         $userId = $this->userId();
         if ($userId === null) { $this->app->redirect('/login'); return; }
         if (!$this->checkCsrf()) { return; }
-        $input = $this->input();
-        try {
-            $id = $this->service()->createDraft($userId, $input, $this->customerService()->selectable($this->currentUser()));
-        } catch (ValidationException $e) {
-            $this->renderCreateForm($e->errors(), $input);
-            return;
-        }
+        $id = $this->service()->createDraft($userId);
         \app\utils\Session::flash('success', 'Brouillon créé. Ajoutez maintenant un produit.');
         $this->app->redirect('/commandes/' . $id);
     }
 
     public function managerCancel(string $id): void
     {
-        $manager = $this->requireAdmin('Action réservée aux administrateurs : votre compte est un compte utilisateur. Vous pouvez annuler vos propres commandes depuis leur détail.');
+        $manager = $this->requireAdmin('Action réservée aux gestionnaires (administrateurs) : votre compte est un compte utilisateur. Vous pouvez annuler vos propres commandes depuis leur détail.');
         if ($manager === null || !$this->checkCsrf()) return;
         if ($this->service()->cancelAsManager((int) $id, (int) $manager->id)) {
             \app\utils\Session::flash('success', 'Commande annulée, stock remis à jour.');

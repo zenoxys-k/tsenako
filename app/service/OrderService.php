@@ -25,16 +25,7 @@ class OrderService
     }
 
     public function all(): array { return $this->orders->findAll(); }
-    /** Crée un brouillon pour un client que l'utilisateur a le droit d'utiliser. */
-    public function createDraft(int $userId, array $input, array $selectable): int
-    {
-        $customerId = filter_var($input['customer_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        $allowed = array_map(static fn ($c) => $c->id, $selectable);
-        if (!$customerId || !in_array($customerId, $allowed, true)) {
-            throw new ValidationException(['customer_id' => 'Choisissez un client dans la liste.']);
-        }
-        return $this->orders->createDraft($userId, $customerId);
-    }
+    public function createDraft(int $userId): int { return $this->orders->createDraft($userId); }
     public function cancelAsManager(int $id, int $managerId): bool { return $this->orders->cancelAsManager($id, $managerId); }
 
     public function getForUser(int $id, int $userId, bool $isAdmin = false): array

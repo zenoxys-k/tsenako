@@ -1,7 +1,7 @@
 <?php /** @var \app\model\Order $order */ /** @var \app\model\OrderLine[] $lines */ ?>
 <h1>Commande #<?= e($order->id) ?></h1>
 <p>Date : <?= e(date_fr($order->createdAt)) ?> · Statut : <?= e($order->statusLabel()) ?></p>
-<p>Client : <?= isset($customerName) ? e($customerName) . (!empty($customerEmail) ? ' (' . e($customerEmail) . ')' : '') : '— (commande créée avant la gestion des clients)' ?><?= !empty($isOwner) || !isset($sellerName) ? '' : ' · Créée par ' . e($sellerName) ?></p>
+<?php if (isset($customerName)) { ?><p>Client : <?= e($customerName) ?> (<?= e($customerEmail) ?>)</p><?php } ?>
 <?php if ($isOwner && $order->status === 'draft') { ?>
     <form class="inline" method="post" action="/commandes/<?= e($order->id) ?>/statut"><?= \app\utils\Csrf::field() ?><input type="hidden" name="status" value="validated"><button type="submit" class="btn">Valider la commande</button></form>
     <form class="inline" method="post" action="/commandes/<?= e($order->id) ?>/statut"><?= \app\utils\Csrf::field() ?><input type="hidden" name="status" value="cancelled"><button type="submit" class="btn btn-danger">Annuler la commande</button></form>

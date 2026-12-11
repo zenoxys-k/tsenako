@@ -44,8 +44,3 @@ INSERT INTO products (name, sku, description, price, stock, category_id, owner_i
  ('Barre de son', 'PRD-032', 'Produit de démonstration : Barre de son.', 45000, 8, 1, 2),
  ('Écouteurs filaires', 'PRD-033', 'Produit de démonstration : Écouteurs filaires.', 25000, 15, 1, 2),
  ('Bras de micro', 'PRD-034', 'Produit de démonstration : Bras de micro.', 25000, 40, 1, 2);
-
--- Clients de démonstration (créés par l'utilisateur démo).
-INSERT INTO customers (name, email, phone, owner_id) VALUES
- ('Rakoto Andry', 'rakoto@example.com', '034 12 345 67', 2),
- ('Rasoa Hery', 'rasoa@example.com', '032 98 765 43', 2);

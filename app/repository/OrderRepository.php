@@ -35,11 +35,10 @@ class OrderRepository
 
     public function findWithCustomer(int $id): ?array
     {
-        $stmt = $this->db->prepare('SELECT o.*, c.name AS customer_name, c.email AS customer_email, u.name AS seller_name
-            FROM orders o JOIN users u ON u.id = o.user_id LEFT JOIN customers c ON c.id = o.customer_id WHERE o.id = ?');
+        $stmt = $this->db->prepare('SELECT o.*, u.name AS customer_name, u.email AS customer_email FROM orders o JOIN users u ON u.id = o.user_id WHERE o.id = ?');
         $stmt->execute([$id]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        return $row ? ['order' => Order::fromRow($row), 'customerName' => $row['customer_name'], 'customerEmail' => $row['customer_email'], 'customerId' => $row['customer_id'] === null ? null : (int) $row['customer_id'], 'sellerName' => $row['seller_name']] : null;
+        return $row ? ['order' => Order::fromRow($row), 'customerName' => $row['customer_name'], 'customerEmail' => $row['customer_email']] : null;
     }
 
     public function addLine(int $orderId, int $userId, int $productId, int $quantity): void
@@ -105,7 +104,12 @@ class OrderRepository
 
     public function findAll(): array
     {
-        return $this->search(null, []);
+        $stmt = $this->db->query('SELECT o.*, u.name AS customer_name FROM orders o JOIN users u ON u.id = o.user_id ORDER BY o.id DESC');
+        return array_map(static function (array $row): Order {
+            $order = Order::fromRow($row);
+            $order->customerName = (string) $row['customer_name'];
+            return $order;
+        }, $stmt->fetchAll(PDO::FETCH_ASSOC));
     }
 
     /** Filtre unique, partagé par la liste et le tableau de bord. $userId null = toutes les commandes. */
@@ -125,17 +129,18 @@ class OrderRepository
         return [implode(' AND ', $where), $params];
     }
 
-    /** Colonnes triables de la liste : clé de l'adresse => expression SQL (liste blanche, jamais la saisie brute). */
+    /** Colonnes triables : clé de l'adresse => expression SQL (liste blanche, jamais la saisie brute). */
     public const SORTS = [
         'id' => 'o.id',
+        'client' => 'u.name COLLATE NOCASE',
         'date' => 'o.created_at',
-        'client' => 'c.name COLLATE NOCASE',
         'statut' => 'o.status',
         'total' => 'o.total',
     ];
 
     /**
-     * @param array{tri?:string,sens?:string} $sort tri sur TOUTE la liste, pas seulement la page affichée
+     * Le tri porte sur TOUTE la liste filtrée.
+     * @param array{tri?:string,sens?:string} $sort
      * @return Order[]
      */
     public function search(?int $userId, array $filters, array $sort = []): array
@@ -143,12 +148,13 @@ class OrderRepository
         [$where, $params] = $this->where($userId, $filters);
         $column = self::SORTS[$sort['tri'] ?? 'id'] ?? self::SORTS['id'];
         $direction = ($sort['sens'] ?? 'desc') === 'asc' ? 'ASC' : 'DESC';
-        // Départage stable : à valeur égale, la plus récente d'abord.
-        $stmt = $this->db->prepare("SELECT o.*, c.name AS customer_name, u.name AS seller_name
-            FROM orders o JOIN users u ON u.id = o.user_id LEFT JOIN customers c ON c.id = o.customer_id
-            WHERE $where ORDER BY $column $direction, o.id DESC");
+        $stmt = $this->db->prepare("SELECT o.*, u.name AS customer_name FROM orders o JOIN users u ON u.id = o.user_id WHERE $where ORDER BY $column $direction, o.id DESC");
         $stmt->execute($params);
-        return array_map([Order::class, 'fromRow'], $stmt->fetchAll(PDO::FETCH_ASSOC));
+        return array_map(static function (array $row): Order {
+            $order = Order::fromRow($row);
+            $order->customerName = (string) $row['customer_name'];
+            return $order;
+        }, $stmt->fetchAll(PDO::FETCH_ASSOC));
     }
 
     /** Nombre et montant par jour : ['2026-12-09' => ['nb' => 2, 'total' => 5000]]. */
@@ -160,10 +166,10 @@ class OrderRepository
         return array_column($stmt->fetchAll(PDO::FETCH_ASSOC), null, 'jour');
     }
 
-    public function createDraft(int $userId, int $customerId): int
+    public function createDraft(int $userId): int
     {
-        $stmt = $this->db->prepare("INSERT INTO orders (user_id, customer_id, total, status) VALUES (?, ?, 0, 'draft')");
-        $stmt->execute([$userId, $customerId]);
+        $stmt = $this->db->prepare("INSERT INTO orders (user_id, total, status) VALUES (?, 0, 'draft')");
+        $stmt->execute([$userId]);
         return (int) $this->db->lastInsertId();
     }
 

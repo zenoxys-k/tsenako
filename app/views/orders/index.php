@@ -40,16 +40,15 @@ $statusOptions = ['' => 'Tous les statuts', 'draft' => 'Brouillon', 'validated' 
 <?php } else { ?>
     <div class="table-wrap"><table>
         <thead><tr>
-            <?php $sortHeader('id', 'Commande'); $sortHeader('client', 'Client'); ?>
-            <?php if (!empty($isAdmin)) { ?><th scope="col">Créée par</th><?php } ?>
+            <?php $sortHeader('id', 'Commande'); ?>
+            <?php if (!empty($isAdmin)) { $sortHeader('client', 'Client'); } ?>
             <?php $sortHeader('date', 'Date'); $sortHeader('statut', 'Statut'); $sortHeader('total', 'Total', 'num'); ?>
             <?php if (!empty($isAdmin)) { ?><th scope="col">Gestion</th><?php } ?>
         </tr></thead>
         <tbody><?php foreach ($orders as $order) { ?>
             <tr>
                 <td><a href="/commandes/<?= e($order->id) ?>">#<?= e($order->id) ?></a></td>
-                <td><?= e($order->customerName ?? '—') ?></td>
-                <?php if (!empty($isAdmin)) { ?><td><?= e($order->sellerName) ?></td><?php } ?>
+                <?php if (!empty($isAdmin)) { ?><td><?= e($order->customerName ?? '') ?></td><?php } ?>
                 <td><?= e(date_fr($order->createdAt)) ?></td>
                 <td><?= e($order->statusLabel()) ?></td>
                 <td class="num"><?= e(money($order->total)) ?></td>

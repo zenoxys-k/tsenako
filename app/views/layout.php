@@ -30,7 +30,6 @@ $link = static function (string $url, string $label, string $class = '') use ($p
         <?php
         $link('/tableau-de-bord', 'Tableau de bord');
         $link('/commandes', 'Commandes');
-        $link('/clients', 'Clients');
         $link('/produits', 'Produits');
         if ($currentUser->isAdmin()) { $link('/categories', 'Catégories'); }
         ?>

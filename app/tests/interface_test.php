@@ -17,16 +17,13 @@ check('vide : catégories', $has('/categories', 'Aucune catégorie. Créez-en un
 check('vide : produit sans catégorie', $has('/produits/nouveau', 'Créez d’abord une catégorie'));
 check('vide : corbeille', $has('/corbeille', 'La corbeille est vide. Les produits'));
 check('vide : commandes', $has('/commandes', 'pour créer la première'));
-check('vide : clients', $has('/clients', 'Aucun client pour le moment'));
-check('nouvelle commande sans client : consigne claire', $has('/commandes/nouvelle', 'Créez d’abord un client'));
 check('vide : tableau de bord', $has('/tableau-de-bord', 'Choisissez une période plus longue'));
 
 $db->exec("INSERT INTO categories (id, name) VALUES (1, 'Général')");
 $db->exec("INSERT INTO products (id, name, sku, price, stock, category_id, owner_id) VALUES (1, 'Souris', 'S-1', 100, 5, 1, 1)");
 
-$db->exec("INSERT INTO customers (id, name, owner_id) VALUES (1, 'Client Test', 1)");
 request('GET', '/commandes?statut=draft');
-request('POST', '/commandes', ['customer_id' => 1]);
+request('POST', '/commandes');
 $id = (int) $db->query('SELECT MAX(id) FROM orders')->fetchColumn();
 [, $html] = request('GET', "/commandes/$id");
 check('message après création d\'un brouillon', str_contains($html, 'Brouillon créé'));
