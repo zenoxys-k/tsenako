@@ -34,4 +34,15 @@
 </table></div>
 <?php } ?>
 <p><strong>Total : <?= e(money($order->total)) ?></strong></p>
+<h2>Historique des statuts</h2>
+<?php if (!$history) { ?>
+    <p class="empty">Aucun changement enregistré pour cette commande.</p>
+<?php } else { ?>
+<div class="table-wrap"><table>
+    <thead><tr><th>Date (UTC)</th><th>Ancien statut</th><th>Nouveau statut</th><th>Utilisateur</th></tr></thead>
+    <tbody><?php foreach ($history as $change) { ?>
+        <tr><td><?= e(date_fr($change['changed_at'])) ?></td><td><?= e($change['old_status'] === null ? '—' : \app\model\Order::label($change['old_status'])) ?></td><td><?= e(\app\model\Order::label($change['new_status'])) ?></td><td><?= e($change['user_name'] ?? '—') ?></td></tr>
+    <?php } ?></tbody>
+</table></div>
+<?php } ?>
 <p><a href="<?= e($listUrl) ?>">Retour aux commandes</a></p>

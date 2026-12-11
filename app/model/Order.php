@@ -21,7 +21,12 @@ class Order
 
     public function statusLabel(): string
     {
-        return ['draft' => 'Brouillon', 'validated' => 'Validée', 'delivered' => 'Livrée', 'cancelled' => 'Annulée'][$this->status] ?? $this->status;
+        return self::label($this->status);
+    }
+
+    public static function label(string $status): string
+    {
+        return ['draft' => 'Brouillon', 'validated' => 'Validée', 'delivered' => 'Livrée', 'cancelled' => 'Annulée'][$status] ?? $status;
     }
 
     public static function fromRow(array $row): self

@@ -72,6 +72,9 @@ class OrderRepository
             $stmt = $this->db->prepare('UPDATE orders SET status = ? WHERE id = ? AND user_id = ? AND status = ?');
             $stmt->execute([$to, $id, $userId, $from]);
             $changed = $stmt->rowCount() === 1;
+            if ($changed) {
+                $this->recordStatus($id, $from, $to, $userId);
+            }
             if ($changed && $to === Order::STATUS_CANCELLED) {
                 foreach ($this->findLines($id) as $line) {
                     $this->moveStock($line->productId, $line->quantity, 'cancel', $id, $userId);
@@ -83,6 +86,25 @@ class OrderRepository
             $this->db->rollBack();
             throw $e;
         }
+    }
+
+    /** À appeler dans la même transaction que le changement : les deux réussissent ou échouent ensemble. */
+    private function recordStatus(int $orderId, ?string $from, string $to, int $userId): void
+    {
+        $stmt = $this->db->prepare('INSERT INTO order_status_history (order_id, old_status, new_status, user_id) VALUES (?, ?, ?, ?)');
+        $stmt->execute([$orderId, $from, $to, $userId]);
+    }
+
+    /** Historique d'une commande, du plus ancien au plus récent. */
+    public function statusHistory(int $orderId): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT h.old_status, h.new_status, h.changed_at, u.name AS user_name
+             FROM order_status_history h LEFT JOIN users u ON u.id = h.user_id
+             WHERE h.order_id = ? ORDER BY h.id'
+        );
+        $stmt->execute([$orderId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     private function moveStock(int $productId, int $delta, string $type, int $orderId, int $userId): void
@@ -168,18 +190,30 @@ class OrderRepository
 
     public function createDraft(int $userId): int
     {
-        $stmt = $this->db->prepare("INSERT INTO orders (user_id, total, status) VALUES (?, 0, 'draft')");
-        $stmt->execute([$userId]);
-        return (int) $this->db->lastInsertId();
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare("INSERT INTO orders (user_id, total, status) VALUES (?, 0, 'draft')");
+            $stmt->execute([$userId]);
+            $id = (int) $this->db->lastInsertId();
+            $this->recordStatus($id, null, Order::STATUS_DRAFT, $userId);
+            $this->db->commit();
+            return $id;
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) $this->db->rollBack();
+            throw $e;
+        }
     }
 
     public function cancelAsManager(int $id, int $managerId): bool
     {
         $this->db->beginTransaction();
         try {
-            $stmt = $this->db->prepare("UPDATE orders SET status = 'cancelled' WHERE id = ? AND status IN ('draft', 'validated')");
-            $stmt->execute([$id]);
+            // L'ancien statut est lu avant la mise à jour, qui vérifie qu'il n'a pas changé entre-temps.
+            $from = $this->find($id)?->status;
+            $stmt = $this->db->prepare("UPDATE orders SET status = 'cancelled' WHERE id = ? AND status = ? AND status IN ('draft', 'validated')");
+            $stmt->execute([$id, $from]);
             if ($stmt->rowCount()) {
+                $this->recordStatus($id, $from, Order::STATUS_CANCELLED, $managerId);
                 foreach ($this->findLines($id) as $line) $this->moveStock($line->productId, $line->quantity, 'cancel', $id, $managerId);
             }
             $this->db->commit();
@@ -212,6 +246,7 @@ class OrderRepository
             $stmt = $this->db->prepare('INSERT INTO orders (user_id, total) VALUES (?, ?)');
             $stmt->execute([$userId, $total]);
             $orderId = (int) $this->db->lastInsertId();
+            $this->recordStatus($orderId, null, Order::STATUS_DRAFT, $userId);
 
             $insertLine = $this->db->prepare('INSERT INTO orderLine (order_id, product_id, quantity, unit_price) VALUES (?, ?, ?, ?)');
             foreach ($products as $productId => $product) {
