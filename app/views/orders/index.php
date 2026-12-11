@@ -18,6 +18,9 @@ $statusOptions = ['' => 'Tous les statuts', 'draft' => 'Brouillon', 'validated' 
 <h1><?= e($title) ?></h1>
 <p class="actions"><a class="btn" href="/commandes/nouvelle">Passer une commande</a></p>
 
+<?php if (!empty($filters['retard'])) { ?>
+    <p class="flash flash-info">Filtre actif : commandes validées et non livrées depuis plus de <?= \app\model\Order::LATE_AFTER_DAYS ?> jours (commandes en retard).</p>
+<?php } ?>
 <form method="get" action="/commandes" class="form-panel" aria-label="Filtrer les commandes">
     <div class="field"><label for="statut">Statut</label>
         <select id="statut" name="statut">

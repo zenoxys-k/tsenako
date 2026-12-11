@@ -3,7 +3,9 @@ declare(strict_types=1);
 
 namespace app\controller;
 
+use app\model\Order;
 use app\repository\OrderRepository;
+use app\repository\ProductRepository;
 
 /** Tableau de bord : l'administrateur voit tout, un utilisateur ses commandes (comme la liste). */
 class DashboardController extends BaseController
@@ -26,6 +28,10 @@ class DashboardController extends BaseController
         $salesFilter = ['du' => $from, 'au' => $today, 'statut' => 'ca'];
         $pendingFilter = ['statut' => 'validated'];
 
+        // Alertes : chiffres comptés par la base (COUNT), avec les mêmes conditions que les listes liées.
+        $lateFilter = ['statut' => 'validated', 'retard' => '1'];
+        $stockQuery = ['stock' => 'alert'] + ($userId !== null ? ['mine' => '1'] : []);
+
         $byDay = $orders->daily($userId, $salesFilter);
         $series = [];
         for ($i = $days - 1; $i >= 0; $i--) {
@@ -46,6 +52,11 @@ class DashboardController extends BaseController
             'todayUrl' => query_url('/commandes', $todayFilter),
             'salesUrl' => query_url('/commandes', $salesFilter),
             'pendingUrl' => query_url('/commandes', $pendingFilter),
+            'lowStockCount' => (new ProductRepository($this->db()))->countAlerts($userId),
+            'lowStockUrl' => query_url('/produits', $stockQuery),
+            'lateCount' => $orders->count($userId, $lateFilter),
+            'lateUrl' => query_url('/commandes', $lateFilter),
+            'lateDays' => Order::LATE_AFTER_DAYS,
         ]);
     }
 }
