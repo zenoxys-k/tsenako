@@ -22,7 +22,6 @@ Ces dessins sont des schémas d'écran, pas des captures d'écran ni une spécif
 +-----------------------------------------------------------------------+
 * Catégories et actions administrateur selon le rôle.
 ```
-
 ## Tableau de bord
 
 ```text
@@ -81,4 +80,3 @@ Ces dessins sont des schémas d'écran, pas des captures d'écran ni une spécif
 |                                      [Annuler] [Enregistrer produit]  |
 +-----------------------------------------------------------------------+
 ```
-
