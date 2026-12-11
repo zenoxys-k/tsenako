@@ -10,6 +10,16 @@ class AuditEntry
     public const ACTION_DELETE = 'delete';
     public const ACTION_RESTORE = 'restore';
     public const ACTION_PURGE = 'purge';
+    public const ACTION_LOGIN_FAILED = 'login_failed';
+    public const ACTION_ROLE_CHANGE = 'role_change';
+    public const LABELS = [
+        'login_failed' => 'Connexion échouée', 'role_change' => 'Changement de rôle',
+        'create' => 'Création', 'update' => 'Modification', 'delete' => 'Mise à la corbeille',
+        'restore' => 'Restauration', 'purge' => 'Suppression définitive',
+    ];
+    public const ENTITY_LABELS = ['user' => 'Compte', 'product' => 'Produit', 'category' => 'Catégorie', 'customer' => 'Client'];
+    public const ENTITY_USER = 'user';
+    public const ENTITY_CUSTOMER = 'customer';
     public const ENTITY_PRODUCT = 'product';
     public const ENTITY_CATEGORY = 'category';
     public ?int $userId = null;
@@ -34,6 +44,6 @@ class AuditEntry
     }
     public function actionLabel(): string
     {
-        return ['create' => 'Création', 'update' => 'Modification', 'delete' => 'Mise à la corbeille', 'restore' => 'Restauration', 'purge' => 'Suppression définitive'][$this->action] ?? $this->action;
+        return self::LABELS[$this->action] ?? $this->action;
     }
 }
