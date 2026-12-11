@@ -26,8 +26,9 @@ class ProfileService
     }
 
     /**
-     * Modifie le nom et l'e-mail. Changer d'e-mail exige le mot de passe actuel
-     * et remet l'adresse à « non confirmée ». Renvoie true si l'e-mail a changé.
+     * Modifie le nom et demande le changement d'e-mail (mot de passe actuel exigé).
+     * L'adresse actuelle reste en place jusqu'à la confirmation de la nouvelle.
+     * Renvoie true si une confirmation est à envoyer.
      */
     public function updateInfo(User $user, array $input, string $ip): bool
     {
@@ -56,16 +57,17 @@ class ProfileService
             }
         }
 
-        $this->users->updateIdentity((int) $user->id, $name, $email, $emailChanged);
+        $this->users->updateName((int) $user->id, $name);
 
         if ($emailChanged) {
-            // Les liens envoyés à l'ancienne adresse ne doivent plus fonctionner.
+            $this->users->setPendingEmail((int) $user->id, $email);
+            // Un lien déjà envoyé pour une autre adresse ne doit plus fonctionner.
             $this->tokens->deleteUnused((int) $user->id, UserToken::TYPE_VERIFY);
             $this->tokens->deleteUnused((int) $user->id, UserToken::TYPE_RESET);
             Mailer::send(
                 $user->email,
-                'Votre adresse e-mail a été modifiée',
-                "Bonjour {$name},\n\nL'adresse de votre compte est désormais {$email}.\nSi vous n'êtes pas à l'origine de ce changement, contactez un administrateur."
+                'Changement d\'adresse e-mail demandé',
+                "Bonjour {$name},\n\nUn changement de l'adresse de votre compte vers {$email} a été demandé.\nVotre adresse actuelle reste active tant que la nouvelle n'est pas confirmée.\nSi vous n'êtes pas à l'origine de cette demande, changez votre mot de passe : elle sera annulée."
             );
         }
 
@@ -88,6 +90,14 @@ class ProfileService
 
         $this->users->updatePasswordHash((int) $user->id, password_hash($new, PASSWORD_DEFAULT));
         $this->tokens->deleteUnused((int) $user->id, UserToken::TYPE_RESET);
+        $this->cancelEmailChange($user);
+    }
+
+    public function cancelEmailChange(User $user): void
+    {
+        if ($this->users->clearPendingEmail((int) $user->id)) {
+            $this->tokens->deleteUnused((int) $user->id, UserToken::TYPE_VERIFY);
+        }
     }
 
     /** Vérifie le mot de passe actuel, avec la même limite d'essais que la connexion. */

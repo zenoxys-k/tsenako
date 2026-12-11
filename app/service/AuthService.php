@@ -114,13 +114,15 @@ class AuthService
     /** Envoie (dans le journal des e-mails) un lien de vérification valable 24 h. */
     public function sendVerification(User $user): void
     {
-        if ($user->id === null || $user->isEmailVerified()) {
+        // Priorité à la nouvelle adresse en attente ; sinon l'adresse actuelle si elle n'est pas confirmée.
+        $to = $user->pendingEmail ?? ($user->isEmailVerified() ? null : $user->email);
+        if ($user->id === null || $to === null) {
             return;
         }
         $token = UserToken::generate();
         $this->tokens->create($user->id, UserToken::TYPE_VERIFY, UserToken::hash($token), UserToken::TTL_VERIFY);
         Mailer::send(
-            $user->email,
+            $to,
             'Confirmez votre adresse e-mail',
             "Bonjour {$user->name},\n\nPour confirmer votre adresse, ouvrez ce lien (valable 24 heures) :\n{$this->baseUrl}/verification/{$token}"
         );
@@ -139,7 +141,25 @@ class AuthService
         if ($t === null) {
             return false;
         }
-        $this->users->markEmailVerified($t->userId);
+        $user = $this->users->findById($t->userId);
+        if ($user === null) {
+            return false;
+        }
+        if ($user->pendingEmail === null) {
+            $this->users->markEmailVerified($t->userId);
+        } else {
+            // L'adresse a pu être prise par un autre compte depuis la demande.
+            if ($this->users->findByEmail($user->pendingEmail) !== null) {
+                return false;
+            }
+            $this->users->confirmPendingEmail($t->userId);
+            $this->tokens->deleteUnused($t->userId, UserToken::TYPE_RESET);
+            Mailer::send(
+                $user->email,
+                'Votre adresse e-mail a été modifiée',
+                "Bonjour {$user->name},\n\nL'adresse de votre compte est désormais {$user->pendingEmail}."
+            );
+        }
         $this->tokens->markUsed((int) $t->id);
         return true;
     }
@@ -202,6 +222,10 @@ class AuthService
 
         $this->users->updatePasswordHash($t->userId, password_hash($new, PASSWORD_DEFAULT));
         $this->tokens->markUsed((int) $t->id);
+        // Une demande de changement d'adresse en cours est annulée (elle peut venir d'un intrus).
+        if ($this->users->clearPendingEmail($t->userId)) {
+            $this->tokens->deleteUnused($t->userId, UserToken::TYPE_VERIFY);
+        }
     }
 
     private function validToken(string $token, string $type): ?UserToken
