@@ -1,9 +1,10 @@
 -- =====================================================================
---  DONNÉES DE DÉMO - Tsenako
+--  DONNÉES DE DÉMONSTRATION - Tsenako
+--  Compatibles avec schema.sql ; chargées par init_db.php si la base est vide.
 --  Comptes de test :
 --     admin@example.com  /  Admin123!   (rôle admin)
 --     user@example.com   /  User1234!   (rôle user)
---  Les mots de passe ci-dessous sont des empreintes bcrypt, pas du clair.
+--  Les mots de passe ci-dessous sont des empreintes bcrypt, jamais du clair.
 -- =====================================================================
 
 INSERT INTO users (id, name, email, password_hash, role) VALUES
