@@ -94,6 +94,7 @@ class OrderController extends BaseController
         }
         $data += (new OrderRepository($this->db()))->findWithCustomer((int) $id) ?? [];
         $data['products'] = (new ProductRepository($this->db()))->findAvailable();
+        $data['history'] = (new OrderRepository($this->db()))->statusHistory((int) $id);
         $data['isOwner'] = $data['order']->userId === $userId;
         $data['old'] = $_SESSION['line_old'] ?? [];
         unset($_SESSION['line_old']);
