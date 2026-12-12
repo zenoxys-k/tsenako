@@ -23,7 +23,7 @@ class CategoryController extends BaseController
         if (!$this->requireAdmin()) {
             return;
         }
-        $this->render('categories/index', ['title' => 'Catégories', 'categories' => $this->service()->all(), 'breadcrumbs' => [['Catégories', null]]]);
+        $this->render('categories/index', ['title' => t('Catégories', 'Categories'), 'categories' => $this->service()->all(), 'breadcrumbs' => [[t('Catégories', 'Categories'), null]]]);
     }
 
     public function createForm(): void

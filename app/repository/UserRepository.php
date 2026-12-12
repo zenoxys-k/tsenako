@@ -18,7 +18,10 @@ class UserRepository
 
     public function findById(int $id): ?User
     {
-        $stmt = $this->db->prepare('SELECT * FROM users WHERE id = ?');
+        $stmt = $this->db->prepare('SELECT users.*, user_preferences.language AS preference_language,
+                user_preferences.notifications_enabled AS preference_notifications
+            FROM users LEFT JOIN user_preferences ON user_preferences.user_id = users.id
+            WHERE users.id = ?');
         $stmt->execute([$id]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         return $row ? User::fromRow($row) : null;
@@ -26,7 +29,10 @@ class UserRepository
 
     public function findByEmail(string $email): ?User
     {
-        $stmt = $this->db->prepare('SELECT * FROM users WHERE email = ?');
+        $stmt = $this->db->prepare('SELECT users.*, user_preferences.language AS preference_language,
+                user_preferences.notifications_enabled AS preference_notifications
+            FROM users LEFT JOIN user_preferences ON user_preferences.user_id = users.id
+            WHERE users.email = ?');
         $stmt->execute([$email]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         return $row ? User::fromRow($row) : null;

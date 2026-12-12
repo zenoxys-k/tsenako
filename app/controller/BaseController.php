@@ -44,6 +44,7 @@ abstract class BaseController
         if (!$this->userLoaded) {
             $id = $_SESSION['user_id'] ?? null;
             $this->user = $id ? (new UserRepository($this->db()))->findById((int) $id) : null;
+            $_SESSION['language'] = $this->user?->language ?? 'fr';
             $this->userLoaded = true;
         }
         return $this->user;
@@ -88,6 +89,7 @@ abstract class BaseController
     {
         $this->app->response()->status($status);
         $data['currentUser'] = $this->currentUser();   // disponible dans toutes les vues
+        $_SESSION['language'] = $data['currentUser']?->language ?? 'fr';
         $this->app->render($view, $data, 'content');
         $user = $this->currentUser();
         $this->app->render('layout', [

@@ -12,7 +12,7 @@ $link = static function (string $url, string $label, string $class = '') use ($p
 };
 ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= e($currentUser?->language ?? 'fr') ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,29 +21,29 @@ $link = static function (string $url, string $label, string $class = '') use ($p
     <?php include __DIR__ . '/_assets.php'; ?>
 </head>
 <body class="<?= $currentUser ? 'app' : 'guest' ?>">
-<a class="skip" href="#contenu">Aller au contenu</a>
+<a class="skip" href="#contenu"><?= e(t('Aller au contenu', 'Skip to content')) ?></a>
 <?php if ($currentUser) { ?>
 <div class="shell">
 <header class="sidebar">
     <a class="brand" href="/">Tsenako</a>
-    <nav class="menu" aria-label="Menu principal">
+    <nav class="menu" aria-label="<?= e(t('Menu principal', 'Main menu')) ?>">
         <?php
-        $link('/tableau-de-bord', 'Tableau de bord');
-        $link('/commandes', 'Commandes');
-        $link('/produits', 'Produits');
-        if ($currentUser->isAdmin()) { $link('/categories', 'Catégories'); $link('/admin/journal', 'Journal'); }
+        $link('/tableau-de-bord', t('Tableau de bord', 'Dashboard'));
+        $link('/commandes', t('Commandes', 'Orders'));
+        $link('/produits', t('Produits', 'Products'));
+        if ($currentUser->isAdmin()) { $link('/categories', t('Catégories', 'Categories')); $link('/admin/journal', t('Journal', 'Audit log')); }
         ?>
     </nav>
     <div class="sidebar-foot">
-        <?php $link('/profil', 'Mon profil', 'account'); ?>
-        <form method="post" action="/logout" class="inline"><?= \app\utils\Csrf::field() ?><button type="submit" class="link">Déconnexion</button></form>
+        <?php $link('/profil', t('Mon profil', 'My profile'), 'account'); ?>
+        <form method="post" action="/logout" class="inline"><?= \app\utils\Csrf::field() ?><button type="submit" class="link"><?= e(t('Déconnexion', 'Log out')) ?></button></form>
     </div>
 </header>
 <div class="main-col">
 <?php } else { ?>
 <header class="guest-bar">
     <a class="brand" href="/">Tsenako</a>
-    <nav aria-label="Menu principal"><?php $link('/produits', 'Produits'); $link('/login', 'Connexion'); $link('/register', 'Inscription', 'btn'); ?></nav>
+    <nav aria-label="<?= e(t('Menu principal', 'Main menu')) ?>"><?php $link('/produits', t('Produits', 'Products')); $link('/login', t('Connexion', 'Log in')); $link('/register', t('Inscription', 'Sign up'), 'btn'); ?></nav>
 </header>
 <?php } ?>
 <main id="contenu">
@@ -51,12 +51,12 @@ $link = static function (string $url, string $label, string $class = '') use ($p
     <?php foreach ($flashes as $flash) { ?><p class="flash flash-<?= e($flash['type']) ?>" role="status"><?= e($flash['message']) ?></p><?php } ?>
     <?php if ($currentUser && !$currentUser->isEmailVerified()) { ?>
         <form class="notice" method="post" action="/verification/renvoyer">
-            <?= \app\utils\Csrf::field() ?>Adresse e-mail non confirmée : consultation seule. <button type="submit" class="btn btn-secondary">Renvoyer le lien</button>
+            <?= \app\utils\Csrf::field() ?><?= e(t('Adresse e-mail non confirmée : consultation seule.', 'Email not verified: read only access.')) ?> <button type="submit" class="btn btn-secondary"><?= e(t('Renvoyer le lien', 'Resend the link')) ?></button>
         </form>
     <?php } ?>
     <?= $content ?>
 </main>
-<footer>Tsenako · Gestion du magasin</footer>
+<footer>Tsenako · <?= e(t('Gestion du magasin', 'Store management')) ?></footer>
 <?php if ($currentUser) { ?></div></div><?php } ?>
 </body>
 </html>

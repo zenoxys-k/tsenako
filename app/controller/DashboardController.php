@@ -34,7 +34,7 @@ class DashboardController extends BaseController
         }
 
         $this->render('dashboard', [
-            'title' => 'Tableau de bord',
+            'title' => t('Tableau de bord', 'Dashboard'),
             'days' => $days,
             'periods' => self::PERIODS,
             'from' => $from,

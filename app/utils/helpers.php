@@ -13,6 +13,12 @@ function money(int $amount): string
     return number_format($amount, 0, ',', "\u{202F}") . ' Ar';
 }
 
+/** Renvoie le libellé correspondant à la langue du compte connecté. */
+function t(string $fr, string $en): string
+{
+    return (($_SESSION['language'] ?? 'fr') === 'en') ? $en : $fr;
+}
+
 function query_url(string $path, array $query = []): string
 {
     return $query ? $path . '?' . http_build_query($query) : $path;

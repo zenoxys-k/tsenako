@@ -6,8 +6,10 @@ namespace app\controller;
 use app\model\User;
 use app\repository\LoginAttemptRepository;
 use app\repository\UserRepository;
+use app\repository\UserPreferenceRepository;
 use app\repository\UserTokenRepository;
 use app\service\AuthService;
+use app\service\PreferenceService;
 use app\service\ProfileService;
 use app\utils\Session;
 use app\utils\ValidationException;
@@ -46,6 +48,26 @@ class ProfileController extends BaseController
         } else {
             Session::flash('success', 'Profil mis à jour.');
         }
+        $this->app->redirect('/profil');
+    }
+
+    public function updateLanguage(): void
+    {
+        $user = $this->requireUser();
+        if ($user === null || !$this->checkCsrf() || $this->rejectsRole($user)) {
+            return;
+        }
+
+        $input = $this->input();
+        try {
+            (new PreferenceService(new UserPreferenceRepository($this->db())))->updateLanguage($user, $input);
+        } catch (ValidationException $e) {
+            $this->renderProfile($user, $e->errors(), $input, 422);
+            return;
+        }
+
+        $_SESSION['language'] = (string) $input['language'];
+        Session::flash('success', t('Préférences enregistrées.', 'Preferences saved.'));
         $this->app->redirect('/profil');
     }
 
@@ -105,11 +127,11 @@ class ProfileController extends BaseController
     private function renderProfile(User $user, array $errors = [], array $old = [], int $status = 200): void
     {
         $this->render('profile/index', [
-            'title'       => 'Mon profil',
+            'title'       => t('Mon profil', 'My profile'),
             'user'        => $user,
             'errors'      => $errors,
             'old'         => $old,
-            'breadcrumbs' => [['Accueil', '/'], ['Mon profil', null]],
+            'breadcrumbs' => [[t('Accueil', 'Home'), '/'], [t('Mon profil', 'My profile'), null]],
         ], $status);
     }
 }

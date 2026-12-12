@@ -40,8 +40,8 @@ class User
         $u->role = (string) ($row['role'] ?? self::ROLE_USER);
         $u->emailVerifiedAt = $row['email_verified_at'] ?? null;
         $u->pendingEmail = $row['pending_email'] ?? null;
-        $u->language = (string) ($row['language'] ?? 'fr');
-        $u->notificationsEnabled = (bool) ($row['notifications'] ?? 1);
+        $u->language = (string) ($row['preference_language'] ?? $row['language'] ?? 'fr');
+        $u->notificationsEnabled = (bool) ($row['preference_notifications'] ?? $row['notifications'] ?? 1);
         $u->createdAt = $row['created_at'] ?? null;
         $u->updatedAt = $row['updated_at'] ?? null;
         return $u;
