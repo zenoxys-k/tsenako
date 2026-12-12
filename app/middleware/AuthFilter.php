@@ -16,7 +16,7 @@ class AuthFilter
     public function before(array $params): void
     {
         if (empty($_SESSION['user_id'])) {
-            Session::flash('info', 'Connectez-vous pour continuer.');
+            Session::flash('info', t('login.required'));
             $this->app->redirect('/login');
             exit;
         }

@@ -45,6 +45,7 @@ function request(string $method, string $url, array $data = [], bool $csrf = tru
     ob_start();
     $app->start();
     $html = (string) ob_get_clean();
+    $GLOBALS['lastLocation'] = $app->response()->getHeaders()['Location'] ?? null; // où la réponse redirige, s'il y a lieu
     return [$app->response()->status(), $html];
 }
 

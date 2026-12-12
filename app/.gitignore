@@ -1,0 +1,20 @@
+# Base de données locale : recréée par database/init_db.php (jamais versionnée : elle contient des empreintes de mots de passe)
+database.sqlite
+database.sqlite.bak
+*.sqlite
+*.sqlite-journal
+
+# Journaux : contiennent des liens de confirmation, des traces d'erreur et des adresses e-mail
+log/*
+!log/.gitkeep
+
+# Configuration locale (copie de config/config_sample.php) et caches
+config/config.php
+cache/*
+!cache/.gitkeep
+
+# Dépendances installées par Composer, fichiers d'éditeur
+vendor/
+.idea/
+.vscode/
+.DS_Store

@@ -49,8 +49,8 @@ class OrderController extends BaseController
         // Filtres et tri sont gardés : « Retour aux commandes » les retrouve.
         $_SESSION['orders_list'] = $filters + ($sort !== ['tri' => 'id', 'sens' => 'desc'] ? $sort : []);
         $this->render('orders/index', [
-            'breadcrumbs' => [[$admin ? 'Toutes les commandes' : 'Mes commandes', null]],
-            'title' => $admin ? 'Toutes les commandes' : 'Mes commandes',
+            'breadcrumbs' => [[$admin ? t('orders.title.all') : t('orders.title.mine'), null]],
+            'title' => $admin ? t('orders.title.all') : t('orders.title.mine'),
             'orders' => (new OrderRepository($this->db()))->search($admin ? null : $userId, $filters, $sort),
             'isAdmin' => $admin, 'filters' => $filters, 'sort' => $sort,
         ]);

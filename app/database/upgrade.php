@@ -14,5 +14,41 @@ return static function (PDO $pdo): array {
             $added[] = "$table.$column";
         }
     }
+
+    // Étapes 3 et 4 : nouvelles tables. Le schéma complet est dans schema.sql ; on ne recrée ici que ce qui manque.
+    $tables = array_column($pdo->query("SELECT name FROM sqlite_master WHERE type = 'table'")->fetchAll(PDO::FETCH_ASSOC), 'name');
+    if ($tables && !in_array('user_preferences', $tables, true)) {
+        $pdo->exec(
+            "CREATE TABLE user_preferences (
+                user_id INTEGER PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
+                language TEXT NOT NULL DEFAULT 'fr' CHECK (language IN ('fr', 'en')),
+                notifications_enabled INTEGER NOT NULL DEFAULT 1 CHECK (notifications_enabled IN (0, 1)),
+                updated_at TEXT NOT NULL DEFAULT (datetime ('now'))
+            )"
+        );
+        // Anciennes bases : la langue et les notifications étaient des colonnes de `users`. On les reprend.
+        $userColumns = array_column($pdo->query('PRAGMA table_info(users)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+        if (in_array('language', $userColumns, true) && in_array('notifications', $userColumns, true)) {
+            $pdo->exec(
+                "INSERT OR IGNORE INTO user_preferences (user_id, language, notifications_enabled)
+                 SELECT id, CASE WHEN language IN ('fr', 'en') THEN language ELSE 'fr' END, CASE WHEN notifications = 0 THEN 0 ELSE 1 END
+                 FROM users"
+            );
+        }
+        $added[] = 'table user_preferences';
+    }
+    if ($tables && !in_array('processed_requests', $tables, true)) {
+        $pdo->exec(
+            "CREATE TABLE processed_requests (
+                request_id TEXT PRIMARY KEY,
+                user_id INTEGER REFERENCES users (id) ON DELETE SET NULL,
+                path TEXT NOT NULL,
+                result_url TEXT,
+                claimed_at TEXT NOT NULL DEFAULT (datetime ('now'))
+            )"
+        );
+        $pdo->exec('CREATE INDEX IF NOT EXISTS idx_processed_requests_date ON processed_requests (claimed_at)');
+        $added[] = 'table processed_requests';
+    }
     return $added;
 };

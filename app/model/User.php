@@ -12,7 +12,7 @@ class User
     public const ROLE_ADMIN = 'admin';
     public const ROLES = [self::ROLE_USER, self::ROLE_ADMIN];
 
-    public const LANGUAGES = ['fr', 'en'];
+    public const LANGUAGES = UserPreference::LANGUAGES;
 
     public const NAME_MIN = 2;
     public const NAME_MAX = 120;
@@ -40,8 +40,9 @@ class User
         $u->role = (string) ($row['role'] ?? self::ROLE_USER);
         $u->emailVerifiedAt = $row['email_verified_at'] ?? null;
         $u->pendingEmail = $row['pending_email'] ?? null;
-        $u->language = (string) ($row['language'] ?? 'fr');
-        $u->notificationsEnabled = (bool) ($row['notifications'] ?? 1);
+        // Préférences : colonnes issues de la jointure avec user_preferences (absentes = valeurs par défaut).
+        $u->language = UserPreference::isValidLanguage($row['pref_language'] ?? null) ? $row['pref_language'] : UserPreference::DEFAULT_LANGUAGE;
+        $u->notificationsEnabled = ((int) ($row['pref_notifications'] ?? 1)) === 1;
         $u->createdAt = $row['created_at'] ?? null;
         $u->updatedAt = $row['updated_at'] ?? null;
         return $u;
@@ -63,7 +64,7 @@ class User
 
     public function roleLabel(): string
     {
-        return $this->isAdmin() ? 'Administrateur' : 'Utilisateur';
+        return t($this->isAdmin() ? 'role.admin' : 'role.user');
     }
 
     public function isAdmin(): bool

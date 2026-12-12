@@ -6,10 +6,35 @@
  */
 ?>
 <div class="auth">
-<h1>Mon profil</h1>
+<h1><?= e(t('profile.title')) ?></h1>
 
 <?php if (isset($errors['form'])) { ?><p class="flash flash-error" role="alert"><?= e($errors['form']) ?></p><?php } ?>
-<p>Rôle : <?= e($user->roleLabel()) ?></p>
+<p><?= e(t('profile.role')) ?> : <?= e($user->roleLabel()) ?></p>
+
+<h2><?= e(t('prefs.title')) ?></h2>
+<form class="form-panel" method="post" action="/profil/preferences" novalidate data-loading="<?= e(t('profile.saving')) ?>">
+    <?= \app\utils\Csrf::field() ?>
+
+    <div class="field">
+        <label for="language"><?= e(t('prefs.language')) ?></label>
+        <select id="language" name="language">
+            <?php foreach (\app\model\UserPreference::LANGUAGES as $code) { ?>
+                <option value="<?= e($code) ?>"<?= $user->language === $code ? ' selected' : '' ?>><?= e(t('prefs.lang.' . $code)) ?></option>
+            <?php } ?>
+        </select>
+        <?php if (isset($errors['language'])) { ?><p class="error" role="alert"><?= e($errors['language']) ?></p><?php } ?>
+    </div>
+
+    <div class="field">
+        <label for="notifications">
+            <input id="notifications" name="notifications" type="checkbox" value="1"<?= $user->notificationsEnabled ? ' checked' : '' ?>>
+            <?= e(t('prefs.notifications')) ?>
+        </label>
+    </div>
+    <p><small><?= e(t('prefs.hint')) ?></small></p>
+
+    <button type="submit" class="btn"><?= e(t('prefs.save')) ?></button>
+</form>
 
 <h2>Informations personnelles</h2>
 <?php if ($user->pendingEmail !== null) { ?>
