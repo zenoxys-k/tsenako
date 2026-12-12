@@ -24,6 +24,27 @@ CREATE TABLE
         updated_at TEXT
     );
 
+-- Préférences propres à chaque compte : elles suivent l'utilisateur d'un navigateur à l'autre.
+CREATE TABLE
+    IF NOT EXISTS user_preferences (
+        user_id INTEGER PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
+        language TEXT NOT NULL DEFAULT 'fr' CHECK (language IN ('fr', 'en')),
+        notifications_enabled INTEGER NOT NULL DEFAULT 1 CHECK (notifications_enabled IN (0, 1)),
+        updated_at TEXT NOT NULL DEFAULT (datetime ('now'))
+    );
+
+-- Les nouveaux comptes reçoivent immédiatement leurs préférences par défaut.
+CREATE TRIGGER IF NOT EXISTS trg_users_default_preferences
+AFTER INSERT ON users
+BEGIN
+    INSERT OR IGNORE INTO user_preferences (user_id, language, notifications_enabled)
+    VALUES (
+        NEW.id,
+        CASE WHEN NEW.language IN ('fr', 'en') THEN NEW.language ELSE 'fr' END,
+        CASE WHEN NEW.notifications IN (0, 1) THEN NEW.notifications ELSE 1 END
+    );
+END;
+
 CREATE TABLE
     IF NOT EXISTS categories (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
