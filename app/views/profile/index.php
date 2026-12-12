@@ -25,6 +25,19 @@
     <button type="submit" class="btn"><?= e(t('Enregistrer la langue', 'Save language')) ?></button>
 </form>
 
+<h3><?= e(t('Notifications de stock', 'Stock notifications')) ?></h3>
+<p><?= e(t('Recevez une alerte sur cette application lorsque des produits sont en rupture ou sous leur seuil minimal.', 'Show an in-app alert when products are out of stock or below their minimum level.')) ?></p>
+<form class="form-panel" method="post" action="/profil/preferences/notifications" data-loading="<?= e(t('Enregistrement…', 'Saving…')) ?>">
+    <?= \app\utils\Csrf::field() ?>
+    <input type="hidden" name="notifications" value="0">
+    <label class="check">
+        <input type="checkbox" name="notifications" value="1" <?= (string) ($old['notifications'] ?? ($user->notificationsEnabled ? '1' : '0')) === '1' ? 'checked' : '' ?>>
+        <?= e(t('Activer les notifications', 'Enable notifications')) ?>
+    </label>
+    <?php if (isset($errors['notifications'])) { ?><p class="error" role="alert"><?= e($errors['notifications']) ?></p><?php } ?>
+    <button type="submit" class="btn"><?= e(t('Enregistrer les notifications', 'Save notifications')) ?></button>
+</form>
+
 <h2><?= e(t('Informations personnelles', 'Personal information')) ?></h2>
 <?php if ($user->pendingEmail !== null) { ?>
     <p class="notice"><?= e(t('En attente de confirmation :', 'Waiting for confirmation:')) ?> <?= e($user->pendingEmail) ?>. <?= e(t('Votre adresse actuelle reste active.', 'Your current address remains active.')) ?></p>

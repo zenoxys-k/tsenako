@@ -71,6 +71,25 @@ class ProfileController extends BaseController
         $this->app->redirect('/profil');
     }
 
+    public function updateNotifications(): void
+    {
+        $user = $this->requireUser();
+        if ($user === null || !$this->checkCsrf() || $this->rejectsRole($user)) {
+            return;
+        }
+
+        $input = $this->input();
+        try {
+            (new PreferenceService(new UserPreferenceRepository($this->db())))->updateNotifications($user, $input);
+        } catch (ValidationException $e) {
+            $this->renderProfile($user, $e->errors(), $input, 422);
+            return;
+        }
+
+        Session::flash('success', t('Préférence de notification enregistrée.', 'Notification preference saved.'));
+        $this->app->redirect('/profil');
+    }
+
     public function cancelEmailChange(): void
     {
         $user = $this->requireUser();

@@ -12,13 +12,23 @@ class UserPreferenceRepository
     {
     }
 
-    public function saveLanguage(int $userId, string $language): void
+    public function saveLanguage(int $userId, string $language, bool $notificationsEnabled): void
     {
         $stmt = $this->db->prepare("INSERT INTO user_preferences (user_id, language, notifications_enabled, updated_at)
-            VALUES (?, ?, 1, datetime('now'))
+            VALUES (?, ?, ?, datetime('now'))
             ON CONFLICT(user_id) DO UPDATE SET
                 language = excluded.language,
                 updated_at = datetime('now')");
-        $stmt->execute([$userId, $language]);
+        $stmt->execute([$userId, $language, $notificationsEnabled ? 1 : 0]);
+    }
+
+    public function saveNotifications(int $userId, string $language, bool $notificationsEnabled): void
+    {
+        $stmt = $this->db->prepare("INSERT INTO user_preferences (user_id, language, notifications_enabled, updated_at)
+            VALUES (?, ?, ?, datetime('now'))
+            ON CONFLICT(user_id) DO UPDATE SET
+                notifications_enabled = excluded.notifications_enabled,
+                updated_at = datetime('now')");
+        $stmt->execute([$userId, $language, $notificationsEnabled ? 1 : 0]);
     }
 }

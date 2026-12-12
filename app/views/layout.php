@@ -49,6 +49,9 @@ $link = static function (string $url, string $label, string $class = '') use ($p
 <main id="contenu">
     <?php include __DIR__ . '/_breadcrumbs.php'; ?>
     <?php foreach ($flashes as $flash) { ?><p class="flash flash-<?= e($flash['type']) ?>" role="status"><?= e($flash['message']) ?></p><?php } ?>
+    <?php if ($currentUser && $alertCount > 0) { ?>
+        <p class="notice" role="status"><?= e(t('Notification de stock :', 'Stock alert:')) ?> <?= e($alertCount) ?> <?= e(t('produit(s) en rupture ou sous le seuil minimal.', 'product(s) are out of stock or below the minimum.')) ?> <a href="/produits"><?= e(t('Voir les produits', 'View products')) ?></a></p>
+    <?php } ?>
     <?php if ($currentUser && !$currentUser->isEmailVerified()) { ?>
         <form class="notice" method="post" action="/verification/renvoyer">
             <?= \app\utils\Csrf::field() ?><?= e(t('Adresse e-mail non confirmée : consultation seule.', 'Email not verified: read only access.')) ?> <button type="submit" class="btn btn-secondary"><?= e(t('Renvoyer le lien', 'Resend the link')) ?></button>

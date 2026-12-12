@@ -78,6 +78,7 @@ $router->get('/tableau-de-bord', [ \app\controller\DashboardController::class, '
 $router->get('/profil', [ \app\controller\ProfileController::class, 'show' ]);
 $router->post('/profil', [ \app\controller\ProfileController::class, 'updateInfo' ]);
 $router->post('/profil/preferences/langue', [ \app\controller\ProfileController::class, 'updateLanguage' ]);
+$router->post('/profil/preferences/notifications', [ \app\controller\ProfileController::class, 'updateNotifications' ]);
 $router->post('/profil/email/annuler', [ \app\controller\ProfileController::class, 'cancelEmailChange' ]);
 $router->post('/profil/mot-de-passe', [ \app\controller\ProfileController::class, 'updatePassword' ]);
 
