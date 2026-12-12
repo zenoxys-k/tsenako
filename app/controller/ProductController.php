@@ -43,7 +43,7 @@ class ProductController extends BaseController
         $data = $this->service()->search($filter, $user);
         // On garde la recherche, les filtres et le tri : les liens « Retour à la liste » les retrouvent.
         $_SESSION['products_list'] = http_build_query($filter->toQuery());
-        $this->render('products/index', ['title' => 'Produits', 'breadcrumbs' => [['Produits', null]]] + $data);
+        $this->render('products/index', ['title' => t('products.title'), 'breadcrumbs' => [[t('products.title'), null]]] + $data);
     }
 
     public function show(string $id): void

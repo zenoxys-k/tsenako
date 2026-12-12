@@ -15,14 +15,34 @@ CREATE TABLE
         email TEXT NOT NULL UNIQUE COLLATE NOCASE,
         password_hash TEXT NOT NULL, -- jamais de mot de passe en clair
         role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('admin', 'user')), -- attribué côté serveur
-        notifications_enabled INTEGER NOT NULL DEFAULT 0,
         created_at TEXT NOT NULL DEFAULT (datetime ('now')),
         email_verified_at TEXT,
         pending_email TEXT, -- nouvelle adresse en attente de confirmation
-        language TEXT NOT NULL DEFAULT 'fr',
-        notifications INTEGER NOT NULL DEFAULT 1,
         updated_at TEXT
     );
+
+-- ÉTAPE 3 : préférences de l'utilisateur, enregistrées côté serveur (donc retrouvées depuis n'importe quel navigateur).
+-- Une ligne par utilisateur ; sans ligne, les valeurs par défaut s'appliquent (voir UserRepository).
+CREATE TABLE
+    IF NOT EXISTS user_preferences (
+        user_id INTEGER PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
+        language TEXT NOT NULL DEFAULT 'fr' CHECK (language IN ('fr', 'en')),
+        notifications_enabled INTEGER NOT NULL DEFAULT 1 CHECK (notifications_enabled IN (0, 1)),
+        updated_at TEXT NOT NULL DEFAULT (datetime ('now'))
+    );
+
+-- ÉTAPE 4 : anti-doublon. Chaque formulaire porte un identifiant de demande à usage unique ;
+-- si la même demande arrive deux fois (nouvel essai après coupure), la seconde n'est pas rejouée.
+CREATE TABLE
+    IF NOT EXISTS processed_requests (
+        request_id TEXT PRIMARY KEY, -- 32 caractères hexadécimaux tirés au hasard à l'affichage du formulaire
+        user_id INTEGER REFERENCES users (id) ON DELETE SET NULL,
+        path TEXT NOT NULL,
+        result_url TEXT, -- NULL tant que la demande n'a pas abouti à une redirection (succès)
+        claimed_at TEXT NOT NULL DEFAULT (datetime ('now'))
+    );
+
+CREATE INDEX IF NOT EXISTS idx_processed_requests_date ON processed_requests (claimed_at);
 
 CREATE TABLE
     IF NOT EXISTS categories (

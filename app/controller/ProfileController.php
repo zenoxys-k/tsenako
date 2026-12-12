@@ -4,6 +4,9 @@ declare(strict_types=1);
 namespace app\controller;
 
 use app\model\User;
+use app\model\UserPreference;
+use app\repository\UserPreferenceRepository;
+use app\utils\I18n;
 use app\repository\LoginAttemptRepository;
 use app\repository\UserRepository;
 use app\repository\UserTokenRepository;
@@ -44,8 +47,36 @@ class ProfileController extends BaseController
             $auth->sendVerification($users->findById((int) $user->id));
             Session::flash('success', 'Profil mis à jour. Un lien a été envoyé à la nouvelle adresse : l’ancienne reste active jusqu’à sa confirmation.');
         } else {
-            Session::flash('success', 'Profil mis à jour.');
+            Session::flash('success', t('profile.updated'));
         }
+        $this->app->redirect('/profil');
+    }
+
+    /**
+     * Préférences (langue, notifications) : enregistrées dans la table user_preferences, pour l'utilisateur
+     * connecté seulement (l'identifiant vient de la session). La langue doit être dans la liste autorisée.
+     */
+    public function updatePreferences(): void
+    {
+        $user = $this->requireUser();
+        if ($user === null || !$this->checkCsrf() || $this->rejectsRole($user)) {
+            return;
+        }
+        $input = $this->input();
+        $language = $input['language'] ?? null;
+        if (!UserPreference::isValidLanguage($language)) {
+            $this->renderProfile($user, ['language' => t('prefs.invalid_lang')], [], 422);
+            return;
+        }
+        $pref = new UserPreference();
+        $pref->userId = (int) $user->id;
+        $pref->language = $language;
+        $pref->notificationsEnabled = ($input['notifications'] ?? '') === '1'; // case décochée = champ absent
+        (new UserPreferenceRepository($this->db()))->save($pref);
+
+        // Le message est dit dans la nouvelle langue : elle s'applique tout de suite.
+        I18n::setLocale($pref->language);
+        Session::flash('success', t('prefs.saved'));
         $this->app->redirect('/profil');
     }
 
@@ -105,11 +136,11 @@ class ProfileController extends BaseController
     private function renderProfile(User $user, array $errors = [], array $old = [], int $status = 200): void
     {
         $this->render('profile/index', [
-            'title'       => 'Mon profil',
+            'title'       => t('profile.title'),
             'user'        => $user,
             'errors'      => $errors,
             'old'         => $old,
-            'breadcrumbs' => [['Accueil', '/'], ['Mon profil', null]],
+            'breadcrumbs' => [[t('nav.home'), '/'], [t('profile.title'), null]],
         ], $status);
     }
 }

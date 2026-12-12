@@ -22,3 +22,9 @@ function date_fr(?string $date): string
 {
     return $date ? date('d/m/Y H:i', strtotime($date)) : '—';
 }
+
+/** Texte traduit dans la langue de l'utilisateur connecté (voir app/lang/). */
+function t(string $key, array $params = []): string
+{
+    return \app\utils\I18n::t($key, $params);
+}

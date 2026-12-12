@@ -12,38 +12,43 @@ $link = static function (string $url, string $label, string $class = '') use ($p
 };
 ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= e(\app\utils\I18n::locale()) ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($title) ?> · Tsenako</title>
+    <title><?= e($title) ?> · <?= e(t('app.name')) ?></title>
     <link rel="stylesheet" href="/assets/css/app.css">
     <?php include __DIR__ . '/_assets.php'; ?>
 </head>
 <body class="<?= $currentUser ? 'app' : 'guest' ?>">
-<a class="skip" href="#contenu">Aller au contenu</a>
+<a class="skip" href="#contenu"><?= e(t('a11y.skip')) ?></a>
+<div id="net-status" class="net-status" role="status" aria-live="polite" hidden></div>
 <?php if ($currentUser) { ?>
 <div class="shell">
 <header class="sidebar">
-    <a class="brand" href="/">Tsenako</a>
-    <nav class="menu" aria-label="Menu principal">
+    <a class="brand" href="/"><?= e(t('app.name')) ?></a>
+    <nav class="menu" aria-label="<?= e(t('a11y.main_menu')) ?>">
         <?php
-        $link('/tableau-de-bord', 'Tableau de bord');
-        $link('/commandes', 'Commandes');
-        $link('/produits', 'Produits');
-        if ($currentUser->isAdmin()) { $link('/categories', 'Catégories'); $link('/admin/journal', 'Journal'); }
+        $link('/tableau-de-bord', t('nav.dashboard'));
+        $link('/commandes', t('nav.orders'));
+        $link('/produits', t('nav.products'));
+        if ($currentUser->isAdmin()) { $link('/categories', t('nav.categories')); $link('/admin/journal', t('nav.journal')); }
         ?>
     </nav>
+    <?php if (!empty($alertCount)) { ?>
+        <?php /* Notification de stock : seulement si l'utilisateur l'a activée dans ses préférences (0 sinon, voir BaseController). */ ?>
+        <p class="stock-alert" role="status"><a href="/tableau-de-bord">⚠ <?= e(t('alerts.badge', ['count' => (int) $alertCount])) ?></a></p>
+    <?php } ?>
     <div class="sidebar-foot">
-        <?php $link('/profil', 'Mon profil', 'account'); ?>
-        <form method="post" action="/logout" class="inline"><?= \app\utils\Csrf::field() ?><button type="submit" class="link">Déconnexion</button></form>
+        <?php $link('/profil', t('nav.profile'), 'account'); ?>
+        <form method="post" action="/logout" class="inline"><?= \app\utils\Csrf::field() ?><button type="submit" class="link"><?= e(t('nav.logout')) ?></button></form>
     </div>
 </header>
 <div class="main-col">
 <?php } else { ?>
 <header class="guest-bar">
-    <a class="brand" href="/">Tsenako</a>
-    <nav aria-label="Menu principal"><?php $link('/produits', 'Produits'); $link('/login', 'Connexion'); $link('/register', 'Inscription', 'btn'); ?></nav>
+    <a class="brand" href="/"><?= e(t('app.name')) ?></a>
+    <nav aria-label="<?= e(t('a11y.main_menu')) ?>"><?php $link('/produits', t('nav.products')); $link('/login', t('nav.login')); $link('/register', t('nav.register'), 'btn'); ?></nav>
 </header>
 <?php } ?>
 <main id="contenu">
@@ -51,12 +56,12 @@ $link = static function (string $url, string $label, string $class = '') use ($p
     <?php foreach ($flashes as $flash) { ?><p class="flash flash-<?= e($flash['type']) ?>" role="status"><?= e($flash['message']) ?></p><?php } ?>
     <?php if ($currentUser && !$currentUser->isEmailVerified()) { ?>
         <form class="notice" method="post" action="/verification/renvoyer">
-            <?= \app\utils\Csrf::field() ?>Adresse e-mail non confirmée : consultation seule. <button type="submit" class="btn btn-secondary">Renvoyer le lien</button>
+            <?= \app\utils\Csrf::field() ?><?= e(t('notice.unverified')) ?> <button type="submit" class="btn btn-secondary"><?= e(t('notice.resend')) ?></button>
         </form>
     <?php } ?>
     <?= $content ?>
 </main>
-<footer>Tsenako · Gestion du magasin</footer>
+<footer><?= e(t('app.footer')) ?></footer>
 <?php if ($currentUser) { ?></div></div><?php } ?>
 </body>
 </html>

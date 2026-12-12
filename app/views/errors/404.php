@@ -1,3 +1,3 @@
-<h1>Page introuvable</h1>
-<p>La page demandée n'existe pas ou n'existe plus.</p>
-<p><a href="/produits">Retour aux produits</a></p>
+<h1><?= e(t('error.404.title')) ?></h1>
+<p><?= e(t('error.404.text')) ?></p>
+<p><a href="/produits"><?= e(t('error.back_products')) ?></a></p>

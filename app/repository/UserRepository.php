@@ -18,7 +18,7 @@ class UserRepository
 
     public function findById(int $id): ?User
     {
-        $stmt = $this->db->prepare('SELECT * FROM users WHERE id = ?');
+        $stmt = $this->db->prepare('SELECT u.*, p.language AS pref_language, p.notifications_enabled AS pref_notifications FROM users u LEFT JOIN user_preferences p ON p.user_id = u.id WHERE u.id = ?');
         $stmt->execute([$id]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         return $row ? User::fromRow($row) : null;
@@ -26,7 +26,7 @@ class UserRepository
 
     public function findByEmail(string $email): ?User
     {
-        $stmt = $this->db->prepare('SELECT * FROM users WHERE email = ?');
+        $stmt = $this->db->prepare('SELECT u.*, p.language AS pref_language, p.notifications_enabled AS pref_notifications FROM users u LEFT JOIN user_preferences p ON p.user_id = u.id WHERE u.email = ?');
         $stmt->execute([$email]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         return $row ? User::fromRow($row) : null;
@@ -50,13 +50,6 @@ class UserRepository
         $stmt = $this->db->prepare('INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)');
         $stmt->execute([$name, $email, $passwordHash]);
         return (int) $this->db->lastInsertId();
-    }
-
-    /** Met à jour le profil. Le rôle et l'e-mail ne sont jamais modifiables ici. */
-    public function updateProfile(int $id, string $name, string $language, bool $notifications): void
-    {
-        $stmt = $this->db->prepare("UPDATE users SET name = ?, language = ?, notifications = ?, updated_at = datetime('now') WHERE id = ?");
-        $stmt->execute([$name, $language, $notifications ? 1 : 0, $id]);
     }
 
     public function updateName(int $id, string $name): void
