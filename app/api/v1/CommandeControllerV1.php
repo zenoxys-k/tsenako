@@ -1,4 +1,10 @@
 <?php
+
+namespace app\api\v1;
+
+use app\model\CommandeModel;
+use Flight;
+
 class CommandeControllerV1
 {
     public static function lister(): void
@@ -7,9 +13,15 @@ class CommandeControllerV1
         Flight::json($liste);
     }
 
-    public static function lire(int $id): void
+    public static function lire(string $id): void
     {
-        // TODO : trouver la commande, répondre 200 avec l'objet
-        //        ou 404 si elle n'existe pas (voir partie 3)
+        $commande = CommandeModel::trouver((int) $id);
+
+        if ($commande === null) {
+            Flight::json(['error' => 'Commande introuvable'], 404);
+            return;
+        }
+
+        Flight::json($commande);
     }
 }

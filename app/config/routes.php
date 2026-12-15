@@ -91,3 +91,6 @@ $router->post('/commandes/@id:[0-9]+/annuler', [ OrderController::class, 'manage
 $router->get('/commandes/@id:[0-9]+', [ OrderController::class, 'show' ]);
 
 }, [ new \app\middleware\AuthFilter($app) ]);
+
+// API publique v1 (en dehors du groupe de routes protégées par AuthFilter).
+require __DIR__ . '/../api/route.php';
