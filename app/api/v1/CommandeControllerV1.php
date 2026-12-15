@@ -2,15 +2,15 @@
 
 namespace app\api\v1;
 
+use app\api\Reponse;
 use app\model\CommandeModel;
-use Flight;
 
 class CommandeControllerV1
 {
     public static function lister(): void
     {
         $liste = CommandeModel::lister();
-        Flight::json($liste);
+        Reponse::ok($liste);
     }
 
     public static function lire(string $id): void
@@ -18,10 +18,10 @@ class CommandeControllerV1
         $commande = CommandeModel::trouver((int) $id);
 
         if ($commande === null) {
-            Flight::json(['error' => 'Commande introuvable'], 404);
+            Reponse::erreur('Commande introuvable', 404);
             return;
         }
 
-        Flight::json($commande);
+        Reponse::ok($commande);
     }
 }

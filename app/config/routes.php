@@ -1,7 +1,6 @@
 <?php
 
 use app\controller\AuthController;
-use app\controller\ErrorController;
 use app\controller\HomeController;
 use app\controller\OrderController;
 use app\controller\ProductController;
@@ -15,11 +14,6 @@ use flight\net\Router;
  * @var Router $router
  * @var Engine $app
  */
-
-// Adresse inconnue -> page 404 personnalisée
-$app->map('notFound', function () use ($app) {
-	(new ErrorController($app))->notFound();
-});
 
 // Accueil
 $router->get('/', [ HomeController::class, 'index' ]);

@@ -1,6 +1,22 @@
 <?php
 
+use app\api\Reponse;
+use app\controller\ErrorController;
 use app\api\v1\CommandeControllerV1;
+
+$app = Flight::app();
+
+// Les routes API inconnues répondent en JSON; les autres gardent la 404 HTML.
+$app->map('notFound', function () use ($app) {
+    $url = Flight::request()->url;
+
+    if (strncmp($url, '/api', 4) === 0) {
+        Reponse::erreur('Route introuvable', 404);
+        return;
+    }
+
+    (new ErrorController($app))->notFound();
+});
 
 Flight::group('/api/v1', function () {
     Flight::route('GET /commandes', [CommandeControllerV1::class, 'lister']);
