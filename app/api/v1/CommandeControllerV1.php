@@ -33,11 +33,13 @@ class CommandeControllerV1
             return;
         }
 
-        $commande = self::validerDonnees($data, false);
-        if ($commande === null) {
+        $erreurs = CommandeModel::valider($data);
+        if ($erreurs !== []) {
+            Reponse::erreur(self::premierMessageErreur($erreurs), 400);
             return;
         }
 
+        $commande = self::normaliserDonnees($data);
         $id = CommandeModel::creer($commande);
         Flight::response()->header('Location', "/api/v1/commandes/$id");
         Reponse::ok(['id' => $id], 201);
@@ -50,8 +52,9 @@ class CommandeControllerV1
             return;
         }
 
-        $commande = self::validerDonnees($data, true);
-        if ($commande === null) {
+        $erreurs = CommandeModel::valider($data);
+        if ($erreurs !== []) {
+            Reponse::erreur(self::premierMessageErreur($erreurs), 400);
             return;
         }
 
@@ -61,7 +64,7 @@ class CommandeControllerV1
             return;
         }
 
-        CommandeModel::modifier($id, $commande);
+        CommandeModel::modifier($id, self::normaliserDonnees($data));
         Reponse::ok(CommandeModel::trouver($id));
     }
 
@@ -86,59 +89,32 @@ class CommandeControllerV1
         return $data;
     }
 
-    private static function validerDonnees(array $data, bool $miseAJour): ?array
+    private static function premierMessageErreur(array $erreurs): string
     {
-        $champsRequis = ['client', 'montant'];
-        if ($miseAJour === true) {
-            $champsRequis[] = 'statut';
-            $champsRequis[] = 'date_cmd';
-        }
-
-        foreach ($champsRequis as $champ) {
-            if (!array_key_exists($champ, $data)) {
-                Reponse::erreur('Données de commande invalides', 400);
-                return null;
+        $ordre = ['montant', 'client', 'statut', 'date_cmd'];
+        foreach ($ordre as $champ) {
+            if (isset($erreurs[$champ])) {
+                return $champ . ' : ' . $erreurs[$champ];
             }
         }
 
-        $client = $data['client'];
-        $montant = filter_var($data['montant'], FILTER_VALIDATE_INT);
-        if (!is_string($client) || trim($client) === '' || $montant === false || $montant < 0) {
-            Reponse::erreur('Données de commande invalides', 400);
-            return null;
-        }
-
-        $statut = array_key_exists('statut', $data)
-            ? $data['statut']
-            : CommandeModel::STATUS_PENDING;
-        if (!is_string($statut) || !in_array($statut, CommandeModel::STATUSES, true)) {
-            Reponse::erreur('Données de commande invalides', 400);
-            return null;
-        }
-
-        $dateCommande = array_key_exists('date_cmd', $data)
-            ? $data['date_cmd']
-            : date('Y-m-d');
-        if (!self::dateValide($dateCommande)) {
-            Reponse::erreur('Données de commande invalides', 400);
-            return null;
-        }
-
-        return [
-            'client' => trim($client),
-            'montant' => $montant,
-            'statut' => $statut,
-            'date_cmd' => $dateCommande
-        ];
+        $champ = array_key_first($erreurs);
+        return $champ . ' : ' . $erreurs[$champ];
     }
 
-    private static function dateValide($date): bool
+    private static function normaliserDonnees(array $data): array
     {
-        if (!is_string($date) || preg_match('/^\d{4}-\d{2}-\d{2}$/D', $date) !== 1) {
-            return false;
-        }
+        $montant = filter_var($data['montant'], FILTER_VALIDATE_INT);
 
-        $parts = explode('-', $date);
-        return checkdate((int) $parts[1], (int) $parts[2], (int) $parts[0]);
+        return [
+            'client' => trim((string) $data['client']),
+            'montant' => (int) $montant,
+            'statut' => array_key_exists('statut', $data)
+                ? $data['statut']
+                : CommandeModel::STATUS_PENDING,
+            'date_cmd' => array_key_exists('date_cmd', $data)
+                ? $data['date_cmd']
+                : date('Y-m-d')
+        ];
     }
 }

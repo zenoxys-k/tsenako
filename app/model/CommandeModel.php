@@ -14,12 +14,14 @@ class CommandeModel
     public const STATUS_VALIDATED = 'validee';
     public const STATUS_DELIVERED = 'livree';
     public const STATUS_CANCELLED = 'annulee';
+    public const STATUS_PAID = 'payee';
 
     public const STATUSES = [
         self::STATUS_PENDING,
         self::STATUS_VALIDATED,
         self::STATUS_DELIVERED,
-        self::STATUS_CANCELLED
+        self::STATUS_CANCELLED,
+        self::STATUS_PAID
     ];
 
     public ?int $id = null;
@@ -42,7 +44,8 @@ class CommandeModel
             'en_attente' => 'En attente',
             'validee' => 'Validée',
             'livree' => 'Livrée',
-            'annulee' => 'Annulée'
+            'annulee' => 'Annulée',
+            'payee' => 'Payée'
         ][$status] ?? $status;
     }
 
@@ -162,5 +165,49 @@ class CommandeModel
         $stmt->execute(['id' => $id]);
 
         return $stmt->rowCount() > 0;
+    }
+
+    /**
+     * Valide les données communes des formulaires et de l'API.
+     *
+     * @return array<string, string>
+     */
+    public static function valider(array $data): array
+    {
+        $erreurs = [];
+
+        if (!isset($data['client']) || !is_string($data['client']) || trim($data['client']) === '') {
+            $erreurs['client'] = 'obligatoire';
+        }
+
+        if (!isset($data['montant'])) {
+            $erreurs['montant'] = 'entier positif attendu';
+        } else {
+            $montant = filter_var($data['montant'], FILTER_VALIDATE_INT);
+            if ($montant === false || $montant < 0) {
+                $erreurs['montant'] = 'entier positif attendu';
+            }
+        }
+
+        if (array_key_exists('statut', $data)) {
+            $statut = $data['statut'];
+            if (!is_string($statut) || !in_array($statut, self::STATUSES, true)) {
+                $erreurs['statut'] = 'statut invalide';
+            }
+        }
+
+        if (array_key_exists('date_cmd', $data)) {
+            $date = $data['date_cmd'];
+            if (!is_string($date) || preg_match('/^\d{4}-\d{2}-\d{2}$/D', $date) !== 1) {
+                $erreurs['date_cmd'] = 'format AAAA-MM-JJ attendu';
+            } else {
+                $parts = explode('-', $date);
+                if (!checkdate((int) $parts[1], (int) $parts[2], (int) $parts[0])) {
+                    $erreurs['date_cmd'] = 'format AAAA-MM-JJ attendu';
+                }
+            }
+        }
+
+        return $erreurs;
     }
 }
