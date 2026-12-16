@@ -50,5 +50,39 @@ return static function (PDO $pdo): array {
         $pdo->exec('CREATE INDEX IF NOT EXISTS idx_processed_requests_date ON processed_requests (claimed_at)');
         $added[] = 'table processed_requests';
     }
+
+    $commandesSchema = $pdo->query(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'commandes'"
+    )->fetchColumn();
+    if (is_string($commandesSchema) && strpos($commandesSchema, "'payee'") === false) {
+        $pdo->beginTransaction();
+        try {
+            $pdo->exec('DROP TABLE IF EXISTS commandes_new');
+            $pdo->exec(
+                "CREATE TABLE commandes_new (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    client TEXT NOT NULL,
+                    montant INTEGER NOT NULL,
+                    statut TEXT NOT NULL DEFAULT 'en_attente'
+                        CHECK (statut IN ('en_attente', 'validee', 'livree', 'annulee', 'payee')),
+                    date_cmd TEXT NOT NULL DEFAULT (date('now'))
+                )"
+            );
+            $pdo->exec(
+                'INSERT INTO commandes_new (id, client, montant, statut, date_cmd)
+                 SELECT id, client, montant, statut, date_cmd FROM commandes'
+            );
+            $pdo->exec('DROP TABLE commandes');
+            $pdo->exec('ALTER TABLE commandes_new RENAME TO commandes');
+            $pdo->commit();
+            $added[] = 'commandes.statut.payee';
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $exception;
+        }
+    }
+
     return $added;
 };

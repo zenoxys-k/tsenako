@@ -202,6 +202,6 @@ CREATE TABLE IF NOT EXISTS commandes (
     client   TEXT NOT NULL,
     montant  INTEGER NOT NULL, -- en Ariary
     statut   TEXT NOT NULL DEFAULT 'en_attente'
-             CHECK (statut IN ('en_attente', 'validee', 'livree', 'annulee')),
+             CHECK (statut IN ('en_attente', 'validee', 'livree', 'annulee', 'payee')),
     date_cmd TEXT NOT NULL DEFAULT (date('now')) -- 'AAAA-MM-JJ'
 );
