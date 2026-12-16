@@ -196,3 +196,9 @@ CREATE TABLE
 
 CREATE INDEX IF NOT EXISTS idx_reset_requests_email ON password_reset_requests (email, requested_at);
 CREATE INDEX IF NOT EXISTS idx_reset_requests_ip ON password_reset_requests (ip_address, requested_at);
+
+CREATE TABLE commandes (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    client   TEXT NOT NULL,
+    montant  INTEGER NOT NULL,       -- en Ariary    statut   TEXT NOT NULL DEFAULT 'en_attente',
+    date_cmd TEXT NOT NULL           -- 'AAAA-MM-JJ');
